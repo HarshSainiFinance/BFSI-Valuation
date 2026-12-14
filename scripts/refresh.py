@@ -8,7 +8,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 RAW = ROOT / 'src' / 'raw'
 IST = datetime.timezone(datetime.timedelta(hours=5, minutes=30))
 NOW = datetime.datetime.now(IST)
-UA = {'User-Agent': 'Mozilla/5.0 (compatible; bfsi-valuation-refresh/1.0)', 'Accept-Language': 'en-IN,en;q=0.9'}
+UA = {'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36', 'Accept-Language': 'en-IN,en;q=0.9', 'Referer': 'https://www.nseindia.com/'}
 STANDALONE = {'HDFCBANK','ICICIBANK','KOTAKBANK','AXISBANK','INDUSINDBK','YESBANK','IDFCFIRSTB','FEDERALBNK','BANDHANBNK','RBLBANK',
               'SBIN','BANKBARODA','PNB','CANBK','UNIONBANK','INDIANB','BANKINDIA','MAHABANK','LICI','SBILIFE','HDFCLIFE','ICICIPRULI'}
 
@@ -23,46 +23,68 @@ def get(url, tries=3):
 
 def parse_screener(html):
     """Return (price, change_pct or None, date_label or None)."""
-    m = re.search(r'Current Price.*?<span class="number">([\d,\.]+)</span>', html, re.S)
+    m = re.search(r'Current Price</span>.*?<span class="number">([\d,\.]+)</span>', html, re.S) or \
+        re.search(r'Current Price.*?<span class="number">([\d,\.]+)</span>', html, re.S)
     if not m:
         return None
     price = float(m.group(1).replace(',', ''))
-    head = html[:html.find('Current Price')]
+    cut = html.find('id="top-ratios"')
+    head = html[:cut if cut > 0 else len(html)]
+    text = re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', ' ', head))
     ch = None
-    c = re.search(r'class="[^"]*\b(up|down)\b[^"]*"[^>]*>\s*(-?[\d\.]+)\s*%', head)
+    # header reads like "₹ 1,124 -1.38%" or "₹ 868 1.60%"
+    c = re.search(r'₹\s*' + re.escape(m.group(1)) + r'\s+([+-−]?\s*\d+(?:\.\d+)?)\s*%', text)
     if c:
-        ch = float(c.group(2)) * (-1 if c.group(1) == 'down' and float(c.group(2)) > 0 else 1)
-    text = re.sub(r'<[^>]+>', ' ', head)
-    text = re.sub(r'\s+', ' ', text)
+        v = c.group(1).replace(' ', '').replace('−', '-')
+        ch = float(v)
+        # Screener sometimes shows the size only and signals direction with an "up"/"down" class
+        d = re.search(r'class="[^"]*\b(up|down)\b[^"]*"[^>]*>\s*[+-]?\s*' + re.escape(c.group(1).strip().lstrip('+-−')) + r'\s*%', head)
+        if d and d.group(1) == 'down' and ch > 0:
+            ch = -ch
     label = None
-    d = re.search(r'(\d{1,2} [A-Z][a-z]{2})\s*-?\s*close price', text)
-    if d:
-        label = f'close, {d.group(1)} {NOW.year}'
+    dd = re.search(r'(\d{1,2} [A-Z][a-z]{2})\s*-?\s*close price', text)
+    if dd:
+        label = f'close, {dd.group(1)} {NOW.year}'
     else:
-        d = re.search(r'(\d{1,2} [A-Z][a-z]{2})\s*,?\s*(\d{1,2}:\d{2})\s*([ap])\.?m\.?', text)
-        if d:
-            label = f'{d.group(1)} {NOW.year}, {d.group(2)} {d.group(3)}m'
+        dd = re.search(r'(\d{1,2} [A-Z][a-z]{2})\s*,?\s*(\d{1,2}:\d{2})\s*([ap])\.?m\.?', text)
+        if dd:
+            label = f'{dd.group(1)} {NOW.year}, {dd.group(2)} {dd.group(3)}m'
     return price, ch, label
 
 def refresh_prices():
+    """upd.txt columns: ticker | price | day change % | price-date label | previous close.
+    The day change comes from Screener when it can be read; otherwise it is computed
+    from the stored previous close, so the ticker always has a 1D move."""
     p = RAW / 'upd.txt'
     rows = [l.rstrip('\n').split('|') for l in p.read_text(encoding='utf-8').splitlines() if l.strip()]
     ok = 0
     for row in rows:
-        t = row[0]
+        while len(row) < 5:
+            row.append('null')
+        t, old_price, _, old_label, old_prev = row[:5]
         url = f'https://www.screener.in/company/{t}/' + ('' if t in STANDALONE else 'consolidated/')
         try:
             r = parse_screener(get(url))
         except Exception as e:
             print('fail', t, e); r = None
-        if r:
-            price, ch, label = r
-            row[1] = f'{price:g}'
-            row[2] = 'null' if ch is None else f'{ch:g}'
-            if label:
-                row[3] = label
-            ok += 1
-            print(t, row[1:])
+        if not r:
+            time.sleep(1.5); continue
+        price, ch, label = r
+        label = label or f'{NOW.day} {NOW.strftime("%b %Y")}'
+        new_session = label.split(',')[-1].strip() if label.startswith('close,') else label.split(',')[0].strip()
+        old_session = old_label.split(',')[-1].strip() if old_label.startswith('close,') else old_label.split(',')[0].strip()
+        # previous close: when the session date moves on, yesterday's stored close becomes the base
+        prev = float(old_price) if (new_session != old_session and old_label.startswith('close,')) else (None if old_prev == 'null' else float(old_prev))
+        if ch is None and prev:
+            ch = round((price / prev - 1) * 100, 2)
+        if prev is None and ch is not None:
+            prev = price / (1 + ch / 100)
+        row[1] = f'{price:g}'
+        row[2] = 'null' if ch is None else f'{ch:g}'
+        row[3] = label
+        row[4] = 'null' if prev is None else f'{prev:.2f}'
+        ok += 1
+        print(t, row[1:])
         time.sleep(1.5)
     p.write_text(''.join('|'.join(r) + '\n' for r in rows), encoding='utf-8')
     return ok, len(rows)

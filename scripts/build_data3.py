@@ -79,7 +79,7 @@ for line in open(R+'idx.txt'):
   n,l,ch,p,pe,pb=line.strip().split('|');idx.append([n,float(l),float(ch),float(p),float(pe),float(pb)])
 upd={}
 for line in open(R+'upd.txt'):
-  t,pr,ch,dt=line.strip().split('|');upd[t]=[float(pr),None if ch=='null' else float(ch),dt]
+  f=line.strip().split('|');t,pr,ch,dt=f[:4];upd[t]=[float(pr),None if ch=='null' else float(ch),dt]
 js='const UPD='+json.dumps(upd,separators=(',',':'))+';\n'+'Object.assign(B,'+json.dumps(B,separators=(',',':'))+');\nObject.assign(PX,'+json.dumps(PX,separators=(',',':'))+');\nconst DAY='+json.dumps(day,separators=(',',':'))+';\nconst IDX='+json.dumps(idx,separators=(',',':'))+';\nconst ASOF="'+asof+'";\n'
 open(ROOT/'src'/'data3.js','w').write(js)
 print(len(B),'companies',len(js),'bytes')
