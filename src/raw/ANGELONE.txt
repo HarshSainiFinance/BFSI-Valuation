@@ -1,0 +1,24 @@
+TOP: price=388; mcap=35488; pe=30.7; bv=72.9; dy=1.04; roe=15.6; roce=14.8; hi=401; lo=209; facevalue=1.00
+ABOUT: Angel One is a large discount retail broker by active clients, also offering margin trading, depository, MF distribution and a new AMC.
+QREV: 1262, 1056, 1141, 1202, 1335, 1459, 1430, 1427
+QOP: 496, 343, 275, 415, 529, 599, 485, 636
+QNP: 281, 175, 114, 212, 269, 320, 231, 335
+QEPS: 3.12, 1.93, 1.26, 2.33, 2.96, 3.52, 2.53, 3.66
+PLREV: 748, 1289, 2292, 3002, 4272, 5239, 5138, 5651
+PLOP: 178, 460, 926, 1294, 1693, 1983, 1820, 2249
+PLNP: 82, 297, 625, 890, 1126, 1172, 915, 1155
+PLEPS: 1.14, 3.63, 7.54, 10.67, 13.40, 12.98, 10.05, 12.67
+PLDPO: 24, 35, 36, 37, 26, 37, null, null
+BSH: Mar 2020, Mar 2021, Mar 2022, Mar 2023, Mar 2024, Mar 2025, Mar 2026, Sep 2026
+BSEQ: 72, 82, 83, 83, 84, 90, 91, 91
+BSRES: 519, 1049, 1502, 2078, 2955, 5531, 6027, 6576
+BSBOR: 491, 1171, 1258, 788, 2541, 3414, 7951, 7632
+BSTOT: 2190, 4814, 7220, 7478, 13254, 16889, 23904, 22677
+ROEH: null
+SHPRO: 35.57, 35.55, 28.97, 28.92, 28.87, 28.80, 28.59, 28.55
+SHFII: 13.81, 13.05, 14.66, 13.11, 12.45, 12.81, 13.76, 12.51
+SHDII: 14.32, 14.27, 16.43, 14.87, 18.11, 18.88, 20.34, 19.59
+SHGOV: 0,0,0,0,0,0,0.01,0
+SHPUB: 36.28, 37.12, 39.93, 43.11, 40.57, 39.52, 37.30, 39.35
+DATE: close 11 Dec 2026
+NOTE: Per-share figures reflect the 1:10 split (face value now Rs 1). FY26 payout shown on Screener as 246% (special dividend), omitted from chart.

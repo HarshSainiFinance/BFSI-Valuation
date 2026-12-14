@@ -1,0 +1,9 @@
+DATE=11 Dec 2026 close (NSE)
+Nifty 50|25921.8|202.35|0.79|21.11|3.18
+Nifty Bank|64552.9|683.35|1.07|14.27|1.94
+Nifty PSU Bank|9848.75|58.65|0.6|8.44|1.36
+Nifty Private Bank|31932.85|471.5|1.5|18.3|2.29
+Nifty Financial Services|28920.05|395.3|1.39|17.02|2.67
+Nifty Fin Services Ex-Bank|32214.9|242.8|0.76|20.78|3.94
+Nifty Capital Markets|6108.8|20.35|0.33|48.15|13.08
+Nifty Insurance|1848.65|7.41|0.4|25.52|7.84

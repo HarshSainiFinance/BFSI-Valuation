@@ -1,0 +1,23 @@
+TOP: price=454; mcap=66605; pe=37.9; bv=101; dy=0.37; roe=10.0; roce=8.38; hi=707; lo=442; facevalue=10.0
+ABOUT: ICICI Prudential Life Insurance sells life, pension and health cover to individuals and groups through agents, banks (mainly ICICI Bank), brokers and online.
+QREV: null
+QOP: null
+QNP: null
+QEPS: null
+PLREV: 21022, 83180, 63564, 49400, 89679, 70775, 63467, 66676
+PLOP: -317, -385, -2155, -791, -877, 1490, 1459, 791
+PLNP: 1069, 960, 754, 811, 852, 1189, 1600, 1759
+PLEPS: 7.44, 6.69, 5.25, 5.64, 5.92, 8.23, 11.04, 12.14
+PLDPO: 11, 30, 10, 11, 10, 10, 15, null
+BSH: Mar 2020, Mar 2021, Mar 2022, Mar 2023, Mar 2024, Mar 2025, Mar 2026, Sep 2026
+BSEQ: 1436, 1436, 1437, 1439, 1441, 1445, 1449, 1451
+BSRES: 5783, 7683, 7726, 8653, 14555, 14898, 14084, 13182
+BSBOR: 0, 1200, 1200, 1200, 1200, 2600, 2595, 2595
+BSTOT: 156035, 217228, 244440, 255847, 299000, 314240, 319735, 332594
+ROEH: null
+SHPRO: null
+SHFII: null
+SHDII: null
+SHGOV: null
+SHPUB: null
+DATE: Screener price, date not shown (Dec 2026)

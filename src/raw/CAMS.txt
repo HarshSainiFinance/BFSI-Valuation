@@ -1,0 +1,24 @@
+TOP: price=728; mcap=18107; pe=35.4; bv=58.0; dy=1.72; roe=37.4; roce=47.0; hi=845; lo=611; facevalue=2.00
+ABOUT: CAMS is the largest registrar and transfer agent for Indian mutual funds, handling investor and distributor servicing for most of the industry's AUM.
+QREV: 370, 356, 354, 377, 390, 395, 395, 414
+QOP: 173, 159, 154, 168, 179, 183, 182, 190
+QNP: 124, 113, 108, 114, 125, 125, 127, 131
+QEPS: 5.08, 4.61, 4.41, 4.64, 5.07, 5.10, 5.16, 5.29
+PLREV: 700, 706, 910, 972, 1137, 1422, 1516, 1595
+PLOP: 287, 296, 424, 421, 505, 652, 683, 734
+PLNP: 172, 205, 287, 285, 351, 465, 472, 508
+PLEPS: 7.04, 8.41, 11.74, 11.64, 14.39, 19.03, 19.20, 20.62
+PLDPO: 35, null, 66, 65, 65, 76, 65, null
+BSH: Mar 2020, Mar 2021, Mar 2022, Mar 2023, Mar 2024, Mar 2025, Mar 2026, Sep 2026
+BSEQ: 49, 49, 49, 49, 49, 49, 50, 50
+BSRES: 500, 467, 599, 733, 865, 1069, 1271, 1392
+BSBOR: 0, 79, 82, 93, 96, 89, 64, 59
+BSTOT: 801, 842, 957, 1096, 1413, 1597, 1809, 1885
+ROEH: null
+SHPRO: 0,0,0,0,0,0,0,0
+SHFII: 57.63, 55.00, 52.00, 46.90, 44.65, 44.44, 44.88, 45.58
+SHDII: 17.34, 16.70, 17.31, 20.76, 22.00, 22.06, 23.54, 21.79
+SHGOV: 0,0,0,0,0,0.01,0.01,0
+SHPUB: 25.02, 28.30, 30.70, 32.35, 33.35, 33.50, 31.56, 32.64
+DATE: close 11 Dec 2026
+NOTE: No promoter. Per-share data restated for the 2026 split.

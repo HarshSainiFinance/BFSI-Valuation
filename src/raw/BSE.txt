@@ -1,0 +1,24 @@
+TOP: price=4085; mcap=166621; pe=54.1; bv=195; dy=0.24; roe=46.0; roce=60.0; hi=4447; lo=2377; facevalue=2.00
+ABOUT: BSE runs Asia's oldest stock exchange; growth now comes mostly from equity options on the Sensex, plus clearing (ICCL), mutual fund platform StAR MF and listing fees.
+QREV: 768, 847, 958, 1068, 1244, 1564, 1566, 1433
+QOP: 236, 484, 625, 680, 732, 1041, 1046, 973
+QNP: 219, 494, 538, 557, 597, 795, 873, 808
+QEPS: 5.41, 12.17, 13.28, 13.75, 14.82, 19.55, 21.43, 19.84
+PLREV: 609, 630, 841, 925, 1568, 3212, 5124, 5806
+PLOP: 127, 202, 352, 316, 711, 1876, 3480, 3792
+PLNP: 121, 142, 245, 206, 772, 1322, 2487, 3072
+PLEPS: 3.02, 3.58, 6.27, 5.43, 19.17, 32.65, 61.22, 75.64
+PLDPO: 63, 65, 72, 74, 26, 23, 16, null
+BSH: Mar 2020, Mar 2021, Mar 2022, Mar 2023, Mar 2024, Mar 2025, Mar 2026, Sep 2026
+BSEQ: 9, 9, 27, 27, 27, 27, 82, 82
+BSRES: 2416, 2498, 2627, 2674, 3275, 4397, 6591, 7870
+BSBOR: 0, 0, 0, 0, 0, 0, 0, 0
+BSTOT: 4476, 4627, 6185, 5994, 9450, 10342, 13446, 14629
+ROEH: null
+SHPRO: 0,0,0,0,0,0,0,0
+SHFII: 16.03, 16.78, 18.14, 16.25, 17.45, 19.42, 21.32, 17.10
+SHDII: 12.07, 12.33, 11.27, 19.91, 23.74, 25.09, 24.15, 25.89
+SHGOV: 0, 0, 0, 0.09, 0.09, 0.09, 0.09, 0.32
+SHPUB: 50.00, 48.78, 50.01, 63.76, 58.73, 55.40, 54.45, 56.70
+DATE: close 11 Dec 2026
+NOTE: No promoter. Screener's public row for early quarters does not add to 100%; the remainder is shown as Others.
