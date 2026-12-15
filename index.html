@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Indian BFSI valuation model</title>
-<meta name="claude:search" content="An interactive valuation model for 38 Indian financial stocks in six sectors: private banks, PSU banks, NBFCs (Bajaj Finance, Shriram, Chola, Muthoot, L&amp;T Finance), life insurers (LIC, SBI Life, HDFC Life, ICICI Pru, Max Financial), capital markets (HDFC AMC, Nippon AMC, Angel One, Motilal Oswal, 360 ONE) and market infrastructure (BSE, MCX, CDSL, CAMS, KFin). Swipeable sector cards, NSE index strip, scrolling price ticker at the bottom, company brief, sector-specific ratios, P/E and P/B history, peers within the same sector, quarterly, P&amp;L and balance sheet, relative valuation, editable EPS or embedded-value bear, base and bull targets, valuation backtest, sector rotation, 52-week and 200-DMA status, results calendar and a light/dark theme toggle.">
+<title>BFSI Lens · Valuation and insight across Indian financials</title>
+<meta name="claude:search" content="BFSI Lens: valuation and insight across Indian financials. An interactive valuation tool for 38 Indian financial stocks in six sectors: private banks, PSU banks, NBFCs (Bajaj Finance, Shriram, Chola, Muthoot, L&amp;T Finance), life insurers (LIC, SBI Life, HDFC Life, ICICI Pru, Max Financial), capital markets (HDFC AMC, Nippon AMC, Angel One, Motilal Oswal, 360 ONE) and market infrastructure (BSE, MCX, CDSL, CAMS, KFin). Swipeable sector cards, NSE index strip, scrolling price ticker at the bottom, company brief, sector-specific ratios, P/E and P/B history, peers within the same sector, quarterly, P&amp;L and balance sheet, relative valuation, editable EPS or embedded-value bear, base and bull targets, valuation backtest, sector rotation, 52-week and 200-DMA status, results calendar and a light/dark theme toggle.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#101418);--ink:light-dark(#101418,#eef1f4);--mut:light-dark(#5b6675,#9aa5b4);--line:light-dark(#e3e7ec,#262d36);--soft:light-dark(#f4f6f8,#171c22);--y:#ffd84a;--yi:#101418;--up:light-dark(#0b7a3e,#4ccf88);--dn:light-dark(#c0332b,#ff7b72);--acc:light-dark(#1f3a5f,#9cc3ff);--grey:light-dark(#c5ccd6,#3a4450)}
@@ -214,7 +214,7 @@ body{padding-left:var(--spl);padding-right:var(--spr)}
 </style></head><body>
 <div class="idx" id="idx" aria-label="Index levels"></div>
 <header><div class="w">
-<div class="top"><div class="brand">Indian BFSI valuation model<small>Banks · NBFCs · Insurance · Capital markets · Market infra</small></div>
+<div class="top"><div class="brand">BFSI Lens<small>Valuation and insight across Indian financials · Banks · NBFCs · Insurance · Capital markets · Market infra</small></div>
 <div class="pick"><form id="f" autocomplete="off"><label for="q" class="tick" style="position:absolute;left:-9999px">Company or ticker</label><input id="q" list="dl" placeholder="Search a company or ticker, e.g. BSE" style="width:min(300px,62vw)"><datalist id="dl"></datalist><button type="submit">Go</button></form><button type="button" id="thm" class="thm">Theme: navy</button></div></div>
 <div class="secwrap"><button type="button" class="arr" id="cl" aria-label="Scroll sectors left">‹</button><div class="cards" id="cards" role="tablist" aria-label="Sectors"></div><button type="button" class="arr" id="cr" aria-label="Scroll sectors right">›</button></div>
 <div class="chips" id="chips"></div>
@@ -326,7 +326,7 @@ body{padding-left:var(--spl);padding-right:var(--spr)}
 <li>Earnings surprise estimates: <a href="https://www.plindia.com/pl-research/">Prabhudas Lilladher</a> result-update reports, consensus figures quoted by Reuters (LSEG), Business Standard and Business Today (Bloomberg) and CNBC-TV18 polls. Each row in the tracker links its own source.</li>
 <li><b>Estimates and gaps:</b> anything tagged "calc" or "est." is my own work, and so is every book value per share, EV per share and growth rate. A figure shows n/a where the sources I checked didn’t give it. All forward EPS and EV figures, growth rates, target multiples and sustainable returns are my starting assumptions, not consensus estimates.</li>
 <li>Companies are only compared within their own sector: private banks with private banks, PSU banks with PSU banks, NBFCs with NBFCs, and so on.</li>
-<li>This is a model to support your own analysis, not investment advice.</li></ul></section>
+<li>BFSI Lens is a tool to support your own analysis, not investment advice.</li></ul></section>
 </div></main>
 <footer class="ftr"><div class="w">Last updated 15 Dec 2026 · prices as of 11 Dec 2026 close · not investment advice</div></footer>
 <aside class="spp" id="spl" aria-label="Company list"><div class="spt"><b>Companies</b><input id="splQ" type="search" placeholder="Filter companies" aria-label="Filter companies" autocomplete="off"></div><div class="spsc" id="splS"><div id="splL"></div></div></aside>
@@ -841,7 +841,7 @@ function sidePanels(b,st,V,ins,YL){
 function render(){
  const b=B[cur],seg=b.seg,ST=inSeg(seg),bank=isBank(cur),st=vs(cur),px=PX[cur],S=SEC[seg],ins=seg==='ins';
  document.documentElement.style.setProperty('--hero',S.hero);
- document.title=b.name+' valuation model';
+ document.title=b.name+' · BFSI Lens';
  cards();
  $('chips').innerHTML=ST.map(t=>`<button type="button" data-t="${t}" class="${t===cur?'on':''}">${esc(B[t].name)}</button>`).join('');
  $('chips').querySelectorAll('button').forEach(x=>x.onclick=()=>go(x.dataset.t));

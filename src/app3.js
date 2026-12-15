@@ -206,7 +206,7 @@ function sidePanels(b,st,V,ins,YL){
 function render(){
  const b=B[cur],seg=b.seg,ST=inSeg(seg),bank=isBank(cur),st=vs(cur),px=PX[cur],S=SEC[seg],ins=seg==='ins';
  document.documentElement.style.setProperty('--hero',S.hero);
- document.title=b.name+' valuation model';
+ document.title=b.name+' · BFSI Lens';
  cards();
  $('chips').innerHTML=ST.map(t=>`<button type="button" data-t="${t}" class="${t===cur?'on':''}">${esc(B[t].name)}</button>`).join('');
  $('chips').querySelectorAll('button').forEach(x=>x.onclick=()=>go(x.dataset.t));
