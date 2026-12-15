@@ -35,7 +35,7 @@
 <div class="kv" id="kv"></div></div>
 <div><div class="ctl" id="hctl"></div><div class="cbox"><svg class="chart" id="cH" style="height:320px" role="img" aria-label="Monthly share price"></svg><div class="tip"></div></div><p class="cap" id="hcap"></p></div>
 </div></div></div>
-<nav class="sec"><div class="w"><div class="scroll"><a href="#about">About</a><a href="#ratios">Ratios</a><a href="#charts">Charts</a><a href="#peers">Peers</a><a href="#quarterly">Quarterly</a><a href="#pl">P&amp;L</a><a href="#bs">Balance sheet</a><a href="#relative">Relative</a><a href="#intrinsic">Intrinsic</a><a href="#backtest">Backtest</a><a href="#pulse">Market pulse</a><a href="#sources">Sources</a></div></div></nav>
+<nav class="sec"><div class="w"><div class="scroll"><a href="#about">About</a><a href="#ratios">Ratios</a><a href="#charts">Charts</a><a href="#peers">Peers</a><a href="#quarterly">Quarterly</a><a href="#surprise">Surprises</a><a href="#pl">P&amp;L</a><a href="#bs">Balance sheet</a><a href="#relative">Relative</a><a href="#intrinsic">Intrinsic</a><a href="#backtest">Backtest</a><a href="#pulse">Market pulse</a><a href="#sources">Sources</a></div></div></nav>
 <div class="w">
 <section id="about"><h2 id="abtH">About</h2><p class="sub" id="abt"></p>
 <div class="g2"><div><h3>Key facts</h3><dl class="facts" id="facts"></dl><h3 style="margin-top:22px" id="notesH"></h3><ul class="n" id="notes"></ul></div>
@@ -57,6 +57,14 @@
 <div class="g3" style="margin-top:24px" id="peerBars"></div></section>
 
 <section id="quarterly"><h2>Quarterly results</h2><p class="sub" id="qsub"></p><div class="scroll"><table class="num" id="qT"></table></div></section>
+
+<section id="surprise"><h2>Earnings surprise tracker</h2><p class="sub" id="essub"></p>
+<div class="tiles" id="esTiles"></div>
+<div class="g2" style="margin-top:24px"><div><h3 id="esH"></h3><div class="rows" id="esBars" style="margin-top:8px"></div><p class="cap" id="esCap"></p></div>
+<div><h3 id="esSH"></h3><div class="scroll"><table id="esSec"></table></div><p class="cap">Beat means actual came in more than 2% above the estimate, miss means more than 2% below, and anything within ±2% is in line. Coverage is the number of companies with a published estimate I could find.</p></div></div>
+<h3 style="margin-top:24px" id="esTH"></h3><div class="scroll"><table id="esT"></table></div>
+<p class="cap">Lenders, AMCs and exchanges are measured on profit after tax (PAT); life insurers on value of new business (VNB), which is what their results are judged on. Estimates are the last published figure before results: a street consensus (Bloomberg, LSEG, CNBC-TV18 poll) where I found one, otherwise a single brokerage’s estimate, named in the Source column. Where a broker only published core PAT against its estimate, the tracker uses core PAT and says so. Companies with no published estimate are listed but not scored.</p></section>
+
 <section id="pl"><h2>Profit &amp; loss</h2><p class="sub" id="plsub"></p><div class="scroll"><table id="plT"></table></div><h3 style="margin-top:22px" id="roeH"></h3><div class="cbox"><svg class="chart" id="cROE" style="height:200px" role="img" aria-label="ROE by year"></svg><div class="tip"></div></div></section>
 <section id="bs"><h2>Balance sheet</h2><p class="sub" id="bssub"></p><div class="scroll"><table id="bsT"></table></div></section>
 
@@ -95,6 +103,7 @@
 <li>Monthly prices come from <a href="https://www.digrin.com/stocks/detail/SBIN.BO/price">Digrin</a>, adjusted for splits and bonuses. A few months are missing (Shriram Finance Oct and Nov 2026, SBI Life and HDFC Life Nov 2026, Bank of India Nov 2026); LIC starts in May 2022 and KFin Tech in Dec 2022.</li>
 <li>Index levels, P/E and P/B come from NSE’s <a href="https://nsearchives.nseindia.com/content/indices/ind_close_all_11122026.csv">daily index file</a>. 1D moves and delivery % come from NSE’s security bhavcopy for 11 Dec, which I could only partly read (12 stocks).</li>
 <li>Bank ratios: <a href="https://ticker.finology.in/discover/market-update/hdfc-bank-q2-fy27-results-analysis">Finology Ticker</a>, <a href="https://compoundingai.in/market-news/sbin-q2-fy27-results-analysis">CompoundingAI</a>, <a href="https://www.sovrenn.com/knowledge/union-bank-of-india-q2-fy27-concall-rs-553-cr-net-profit-strong-deposit-growth-outlook">Sovrenn</a> and other results coverage. NBFC, insurer, AMC, broker and exchange metrics (AUM, Stage 3, VNB, EV, market share, margins, results dates): <a href="https://compoundingai.in/market-news/bajfinance-q2-fy27-results-analysis">CompoundingAI</a> results analyses, plus <a href="https://www.kotakneo.com/news/stocks/hdfc-life-insurance-share-price-in-focus-as-company-announces-q2-fy27-results/">Kotak Neo</a> for HDFC Life and <a href="https://www.theweek.in/wire-updates/business/2026/10/30/axis-max-life-s-profitability-measure-vnb-increases-21-yoy-individual-adjusted-first-year-premium-grew-12-yoy-in-h1-fy-27.html">the company release</a> for Axis Max Life. Check them against each company’s investor presentation before relying on them.</li>
+<li>Earnings surprise estimates: <a href="https://www.plindia.com/pl-research/">Prabhudas Lilladher</a> result-update reports, consensus figures quoted by Reuters (LSEG), Business Standard and Business Today (Bloomberg) and CNBC-TV18 polls. Each row in the tracker links its own source.</li>
 <li><b>Estimates and gaps:</b> anything tagged "calc" or "est." is my own work, and so is every book value per share, EV per share and growth rate. A figure shows n/a where the sources I checked didn’t give it. All forward EPS and EV figures, growth rates, target multiples and sustainable returns are my starting assumptions, not consensus estimates.</li>
 <li>Companies are only compared within their own sector: private banks with private banks, PSU banks with PSU banks, NBFCs with NBFCs, and so on.</li>
 <li>This is a model to support your own analysis, not investment advice.</li></ul></section>
