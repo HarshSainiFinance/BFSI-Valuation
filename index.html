@@ -728,7 +728,7 @@ const ro=new ResizeObserver(es=>es.forEach(e=>e.target._d&&e.target._d()));
 
 // ---------- price chart: candles or line, 6M to 10Y ----------
 const PR=[['6M','d',182],['1Y','d',366],['3Y','w',1096],['5Y','w',1827],['10Y','m',3653]];
-let hrk='1Y',hmode='candle';
+let hrk='6M',hmode='candle';
 const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const dOf=n=>new Date(n*864e5),fdate=d=>d.getUTCDate()+' '+MON[d.getUTCMonth()]+' '+d.getUTCFullYear();
 function bars(t,k){const o=(typeof OHLC!=='undefined'&&OHLC[t])||null;if(!o)return null;const [,f,span]=PR.find(r=>r[0]===k),s=o[f];if(!s)return null;
