@@ -51,6 +51,18 @@ def parse_screener(html):
             label = f'{dd.group(1)} {NOW.year}, {dd.group(2)} {dd.group(3)}m'
     return price, ch, label
 
+def close_label(label):
+    """After the 3:30 PM IST close, a time-stamped price is that day's close: show
+    "close, 15 Dec 2026" instead of "15 Dec 2026, 3:32 pm"."""
+    m = re.match(r'(\d{1,2} [A-Z][a-z]{2} \d{4}), (\d{1,2}):(\d{2}) ([ap])m$', label)
+    if not m:
+        return label
+    day = datetime.datetime.strptime(m.group(1), '%d %b %Y').date()
+    h = int(m.group(2)) % 12 + (12 if m.group(4) == 'p' else 0)
+    if day < NOW.date() or (h, int(m.group(3))) >= (15, 30) or (NOW.hour, NOW.minute) >= (15, 30):
+        return f'close, {m.group(1)}'
+    return label
+
 def refresh_prices():
     """upd.txt columns: ticker | price | day change % | price-date label | previous close.
     The day change comes from Screener when it can be read; otherwise it is computed
@@ -70,7 +82,7 @@ def refresh_prices():
         if not r:
             time.sleep(1.5); continue
         price, ch, label = r
-        label = label or f'{NOW.day} {NOW.strftime("%b %Y")}'
+        label = close_label(label or f'{NOW.day} {NOW.strftime("%b %Y")}')
         new_session = label.split(',')[-1].strip() if label.startswith('close,') else label.split(',')[0].strip()
         old_session = old_label.split(',')[-1].strip() if old_label.startswith('close,') else old_label.split(',')[0].strip()
         # previous close: when the session date moves on, yesterday's stored close becomes the base
