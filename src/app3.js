@@ -108,9 +108,9 @@ function pchart(svg,P,mode){
   const months=(dOf(B[n-1].n).getUTCFullYear()-dOf(B[0].n).getUTCFullYear())*12+dOf(B[n-1].n).getUTCMonth()-dOf(B[0].n).getUTCMonth()+1,fit=Math.max(1,Math.floor((W-L-R)/78));
   const step=[1,2,3,6,12,24].find(s=>months/s<=fit)||24;let pm=null;
   B.forEach((b,i)=>{const d=dOf(b.n),m=d.getUTCFullYear()*12+d.getUTCMonth();if(pm!==null&&m!==pm&&m%step===0){const lab=step>=12?String(d.getUTCFullYear()):MON[d.getUTCMonth()]+" '"+String(d.getUTCFullYear()).slice(2);if(x(i)>L+20&&x(i)<W-R-20)g+=`<text x="${x(i)}" y="${H-6}" font-size="12" text-anchor="middle" fill="var(--mut)">${lab}</text>`}pm=m});
-  if(cd){const body=Math.max(1,Math.min(14,bw*.7));let uw='',dw='',ub='',db='';
+  if(cd){const body=Math.max(2,Math.min(16,bw*.72));let uw='',dw='',ub='',db='';
    B.forEach((b,i)=>{const up=b.c>=b.o,X=x(i).toFixed(1),w=`M${X} ${y(b.h).toFixed(1)}V${y(b.l).toFixed(1)}`,t=y(Math.max(b.o,b.c)),hh=Math.max(1,Math.abs(y(b.o)-y(b.c))),r=`M${(x(i)-body/2).toFixed(1)} ${t.toFixed(1)}h${body.toFixed(1)}v${hh.toFixed(1)}h${(-body).toFixed(1)}z`;if(up){uw+=w;ub+=r}else{dw+=w;db+=r}});
-   g+=`<path d="${uw}" stroke="var(--up)" stroke-width="1" fill="none"/><path d="${dw}" stroke="var(--dn)" stroke-width="1" fill="none"/><path d="${ub}" fill="var(--up)"/><path d="${db}" fill="var(--dn)"/>`}
+   g+=`<path d="${uw}" stroke="var(--cu)" stroke-width="1.4" fill="none"/><path d="${dw}" stroke="var(--cd)" stroke-width="1.4" fill="none"/><path d="${ub}" fill="var(--cu)"/><path d="${db}" fill="var(--cd)"/>`}
   else{let d='';B.forEach((b,i)=>d+=(i?'L':'M')+x(i).toFixed(1)+' '+y(b.c).toFixed(1));
    g+=`<path d="${d}L${x(n-1).toFixed(1)} ${H-Bt}L${x(0).toFixed(1)} ${H-Bt}z" fill="var(--ink)" opacity=".07"/><path d="${d}" fill="none" stroke="var(--ink)" stroke-width="2"/>`}
   g+=`<line class="xh" y1="${Tp}" y2="${H-Bt}" stroke="var(--mut)" stroke-width="1" style="display:none"/><circle class="dot" r="5" fill="var(--ink)" stroke="var(--bg)" stroke-width="2" style="display:none"/><rect x="${L}" y="0" width="${W-L-R}" height="${H}" fill="transparent" class="hit"/>`;
