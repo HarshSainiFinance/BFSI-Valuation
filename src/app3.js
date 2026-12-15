@@ -165,7 +165,8 @@ function render(){
  $('hcap').textContent='Monthly close, split and bonus adjusted. The last point is the latest price ('+pdate(cur)+').';
  $('px').innerHTML=`${rs(b.price,b.price<100?2:0)} <small>${esc(pdate(cur))}</small>`;
  const offH=(b.price/b.hi-1)*100,abv=b.sma?(b.price/b.sma-1)*100:null;
- $('pxd').innerHTML=`${b.day?`<span class="${cls(b.day[0])}">${sg(b.day[0],2)} on the day</span> · `:''}52-week range ${rs(b.lo)} to ${rs(b.hi)} (${nf(offH,1)}% from high) · <span class="${cls(b.r12)}">${sg(b.r12)} in 12 months</span> · ${abv==null?'200-DMA proxy n/a':`<span class="${cls(abv)}">${abv>=0?'above':'below'}</span> 10-month average`}`;
+ const chip=(l,v,c='')=>`<span class="hc"><em>${l}</em><b class="${c}">${v}</b></span>`;
+ $('pxd').innerHTML=(b.day?chip('1D',sg(b.day[0],2),cls(b.day[0])):'')+chip('12M',sg(b.r12),cls(b.r12))+chip('52W range',`${rs(b.lo)} – ${rs(b.hi)}`)+chip('From 52W high',sg(offH,1),cls(offH))+(abv==null?'':chip('vs 10M avg',sg(abv,1),cls(abv)));
  const V=valuation(b,st),YL=ins?['Mar 2027E EV','Mar 2028E EV','Mar 2029E EV']:['FY27E EPS','FY28E EPS','FY29E EPS'];
  $('slab').innerHTML=`<span>Base-case target on ${YL[st.y]}</span><b>${rs(V.base.tp)} <span style="font-size:20px">(${sg(V.base.up)})</span></b><span>Bear ${rs(V.bear.tp)} · Bull ${rs(V.bull.tp)} · Probability-weighted ${rs(V.w)}</span>`;
  const kv=[['Market cap',rs(b.mcap,0)+' cr'],['P/E (TTM)',nf(b.pe,1)+'×'],ins?['P/EV',ok(b.pev)?nf(b.pev,2)+'×':'n/a']:['P/B',nf(b.pb,2)+'×'],['Book value',rs(b.bv)],['ROE',pc(b.roe)],['Dividend yield',pc(b.dy,2)]];
@@ -186,7 +187,6 @@ function docLinks(c,full){
 }
 function concall(b){
  const c=CC[cur];
- $('docs').innerHTML=docLinks(c);
  if(!c){$('ccH').textContent='Concall summary';$('ccsub').textContent='No concall summary yet for this company.';['ccmeta','ccBody','ccLinks'].forEach(i=>$(i).innerHTML='');$('cccap').textContent='';return}
  $('ccH').textContent=`Concall summary · ${CCQ}`;
  $('ccsub').textContent=`AI summary of ${b.name}’s latest earnings call (${c.d}), in the style of Screener’s concall notes: what management reported, what it guided, what analysts pushed on and what to watch.`;
