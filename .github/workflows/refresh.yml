@@ -4,6 +4,8 @@ on:
     - cron: '45 11 * * 1-5'   # 5:15 PM IST, weekdays, after NSE close and the index file
     - cron: '15 14 * * 1-5'   # 7:45 PM IST retry, in case data was late
   workflow_dispatch: {}
+  push:
+    branches: [claude/project-thread-wvldtr]   # TEMP: seed history on the PR branch
 permissions:
   contents: write
 jobs:
@@ -16,6 +18,9 @@ jobs:
           python-version: '3.12'
       - name: Fetch prices and index levels
         run: python scripts/refresh.py
+      - name: Fetch daily OHLC history for the price chart
+        run: python scripts/history.py
+        continue-on-error: true
       - name: Rebuild page
         run: python scripts/build.py
       - name: Commit if changed
