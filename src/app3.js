@@ -142,7 +142,30 @@ function render(){
  $('kv').innerHTML=kv.map(([a,v])=>`<div><em>${a}</em><strong>${v}</strong></div>`).join('');
  rangeCtl($('hctl'),()=>hr,n=>hr=n);
  chart($('cH'),MONTHS.slice(-hr),[{v:px.slice(-hr)}],{f:v=>rs(v)});
- about(b,bank);ratios(b,bank,seg);charts(b,bank,seg);peers(b,ST,seg);tables(b,bank,seg);relative(b,ST,seg,st);intrinsic(b,st,V,ins,YL);backtest(b,seg);surprise(seg);pulse(seg);
+ about(b,bank);ratios(b,bank,seg);charts(b,bank,seg);peers(b,ST,seg);tables(b,bank,seg);relative(b,ST,seg,st);intrinsic(b,st,V,ins,YL);backtest(b,seg);surprise(seg);concall(b);pulse(seg);
+}
+const ICO={ppt:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4M7 13l3-3 3 2 4-4"/></svg>',tr:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h6"/></svg>',rec:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M10 8l6 4-6 4z"/></svg>'};
+const CCSRC={ca:'CompoundingAI / Cofacto call coverage',cf:'Cofacto call coverage',sv:'Sovrenn concall coverage',tr:'the company’s call transcript'};
+function docLinks(c,full){
+ if(!c)return '';
+ const a=(u,cls,ic,t)=>`<a class="${cls}" href="${esc(u)}" target="_blank" rel="noopener">${ICO[ic]}${esc(t)}</a>`;
+ let h=a(c.ppt,'pri','ppt',c.via?`${CCQ} results PPT (via Screener)`:`${CCQ} results PPT`);
+ if(full&&c.tr)h+=a(c.tr,'','tr','Call transcript');
+ if(full&&c.rec)h+=a(c.rec,'','rec','Call recording');
+ return h;
+}
+function concall(b){
+ const c=CC[cur];
+ $('docs').innerHTML=docLinks(c);
+ if(!c){$('ccH').textContent='Concall summary';$('ccsub').textContent='No concall summary yet for this company.';['ccmeta','ccBody','ccLinks'].forEach(i=>$(i).innerHTML='');$('cccap').textContent='';return}
+ $('ccH').textContent=`Concall summary · ${CCQ}`;
+ $('ccsub').textContent=`AI summary of ${b.name}’s latest earnings call (${c.d}), in the style of Screener’s concall notes: what management reported, what it guided, what analysts pushed on and what to watch.`;
+ const T={'Positive':1,'Cautiously positive':2,'Neutral':3,'Cautious':4,'Negative':5};
+ $('ccmeta').innerHTML=`<span class="tone t${T[c.tone]||3}">Tone: ${esc(c.tone)}</span><span class="why">${esc(c.why)}</span>`;
+ const box=(t,a)=>a&&a.length?`<div class="box"><h3>${t}</h3><ul>${a.map(x=>{const m=/^([^:]{3,60}):\s(.+)$/.exec(x);return `<li>${m?`<b>${esc(m[1])}:</b> ${esc(m[2])}`:esc(x)}</li>`}).join('')}</ul></div>`:'';
+ $('ccBody').innerHTML=box('Key highlights',c.hl)+box('Guidance and outlook',c.gd)+box('Analyst Q&amp;A',c.qa)+box('Risks and watch items',c.rk);
+ $('ccLinks').innerHTML=docLinks(c,1);
+ $('cccap').textContent=`Written by Claude (AI) from ${CCSRC[c.s]||CCSRC.ca}, not from a broker. Figures can carry summarising errors, so check anything important against the PPT or transcript.${c.qa&&c.qa.length?'':' The coverage used had no analyst Q&A for this call.'}`;
 }
 function about(b,bank){
  $('abtH').textContent=bank?'About the bank':'About the company';

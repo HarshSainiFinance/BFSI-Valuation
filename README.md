@@ -22,6 +22,8 @@ Financials (quarterly results, P&L, balance sheet, sector KPIs) live in `src/` a
 
 The earnings surprise tracker reads `src/surprise.js`: one entry per company and quarter with the actual figure, the published pre-result estimate and a source link. After each results season, add the new quarter label to `ESQ` and the new entries, then run `python scripts/build.py`.
 
+The concall summary section and the "Results PPT" button read `src/concall.js`: one entry per company with the latest call's tone, highlights, guidance, analyst Q&A, risks, and links to the results presentation, transcript and recording. Update it after each results season and run `python scripts/build.py`.
+
 ## Layout
 - `index.html`: the built page that GitHub Pages serves
 - `src/`: page parts (`head3.html`, `body3.html`, `app3.js`) and data (`data1.js`, `data2.js`, `px.js`, `src/raw/*.txt`)
