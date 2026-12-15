@@ -764,12 +764,15 @@ function priceChart(b){
   `<span class="seg2" role="group" aria-label="Chart type">${[['candle','Candles'],['line','Line']].map(([k,l])=>`<button type="button" data-m="${k}" class="${hmode===k?'on':''}" aria-pressed="${hmode===k}">${l}</button>`).join('')}</span>`;
  el.querySelectorAll('[data-k]').forEach(x=>x.onclick=()=>{hrk=x.dataset.k;priceChart(b)});
  el.querySelectorAll('[data-m]').forEach(x=>x.onclick=()=>{hmode=x.dataset.m;priceChart(b)});
- if(!P||P.bars.length<2){const n={'6M':6,'1Y':12,'3Y':36,'5Y':60,'10Y':72}[hrk];chart($('cH'),MONTHS.slice(-n),[{v:PX[cur].slice(-n)}],{f:v=>rs(v)});
-  $('hcap').textContent='Daily history is unavailable for this company, so this is the monthly close (up to 6 years).';return}
+ const n={'6M':6,'1Y':12,'3Y':36,'5Y':60,'10Y':72}[hrk],pxm=PX[cur].slice(-n).filter(ok).length,cov=P&&P.bars.length>1?(P.bars[P.bars.length-1].n-P.bars[0].n)/30.4:0;
+ // the monthly-close line takes over when the daily feed is missing or much shorter than it
+ if(!P||P.bars.length<2||(cov<n*.5&&pxm>cov+3)){chart($('cH'),MONTHS.slice(-n),[{v:PX[cur].slice(-n)}],{f:v=>rs(v)});
+  $('hcap').textContent=`Daily history only goes back ${P?Math.round(cov)+' months':'a short way'} for this company in the price feed, so this view shows the monthly close${n<({'5Y':60,'10Y':120}[hrk]||0)?' for the 6 years on file':''}.`;return}
  pchart($('cH'),P,hmode);
  const B=P.bars,ch=(B[B.length-1].c/B[0].o-1)*100;
  $('cH').setAttribute('aria-label',`${b.name} share price, ${hrk}, ${hmode==='candle'?'candlestick':'line'} chart`);
- $('hcap').innerHTML=`${hrk} change <b class="${cls(ch)}">${sg(ch,1)}</b>. ${{d:'Daily',w:'Weekly',m:'Monthly'}[P.f]} ${hmode==='candle'?'candles':'closes'}, split and bonus adjusted. Last close ${fdate(dOf(P.last))}.`;
+ const span={'6M':6,'1Y':12,'3Y':36,'5Y':60,'10Y':120}[hrk],short=cov<span*.9;
+ $('hcap').innerHTML=`${short?'Change since '+MON[dOf(B[0].n).getUTCMonth()]+' '+dOf(B[0].n).getUTCFullYear()+' (start of the series)':hrk+' change'} <b class="${cls(ch)}">${sg(ch,1)}</b>. ${{d:'Daily',w:'Weekly',m:'Monthly'}[P.f]} ${hmode==='candle'?'candles':'closes'}, split and bonus adjusted. Last close ${fdate(dOf(P.last))}.`;
 }
 
 let cur='HDFCBANK',hr=12,rr=60,btm=null;
