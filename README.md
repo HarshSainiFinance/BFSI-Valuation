@@ -20,6 +20,8 @@ To update, replace `index.html` with a newer version and commit. Pages redeploys
 
 Financials (quarterly results, P&L, balance sheet, sector KPIs) live in `src/` and `src/raw/` and are updated after each results season.
 
+The earnings surprise tracker reads `src/surprise.js`: one entry per company and quarter with the actual figure, the published pre-result estimate and a source link. After each results season, add the new quarter label to `ESQ` and the new entries, then run `python scripts/build.py`.
+
 ## Layout
 - `index.html`: the built page that GitHub Pages serves
 - `src/`: page parts (`head3.html`, `body3.html`, `app3.js`) and data (`data1.js`, `data2.js`, `px.js`, `src/raw/*.txt`)

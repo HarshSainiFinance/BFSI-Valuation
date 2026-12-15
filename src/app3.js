@@ -142,7 +142,7 @@ function render(){
  $('kv').innerHTML=kv.map(([a,v])=>`<div><em>${a}</em><strong>${v}</strong></div>`).join('');
  rangeCtl($('hctl'),()=>hr,n=>hr=n);
  chart($('cH'),MONTHS.slice(-hr),[{v:px.slice(-hr)}],{f:v=>rs(v)});
- about(b,bank);ratios(b,bank,seg);charts(b,bank,seg);peers(b,ST,seg);tables(b,bank,seg);relative(b,ST,seg,st);intrinsic(b,st,V,ins,YL);backtest(b,seg);pulse(seg);
+ about(b,bank);ratios(b,bank,seg);charts(b,bank,seg);peers(b,ST,seg);tables(b,bank,seg);relative(b,ST,seg,st);intrinsic(b,st,V,ins,YL);backtest(b,seg);surprise(seg);pulse(seg);
 }
 function about(b,bank){
  $('abtH').textContent=bank?'About the bank':'About the company';
@@ -308,6 +308,39 @@ function backtest(b,seg){
  const labs=hits.map(h=>MONTHS[h[0]]);
  chart($('cBt'),labs.length?labs:['none'],[{v:labs.length?r:[null]}],{bars:1,zero:1,f:v=>sg(v,1),extra:i=>hits[i]?' · '+lbl+' then '+f(S[hits[i][0]]):''});
  $('btcap').textContent=hits.length<4?'Too few similar months for a meaningful read; treat this as anecdotal.':'Each bar is the price return in the 12 months after a month when '+lbl+' was within 10% of today’s. Windows overlap and the history only starts in 2021, so this is a sanity check, not a forecast.';
+}
+function surprise(seg){
+ const SN=SEC[seg].n,ST=inSeg(seg),LQ=ESQ[ESQ.length-1];
+ const sp=r=>r&&ok(r.e)&&r.e?(r.a/r.e-1)*100:null;
+ const vd=r=>{if(!r)return null;const v=sp(r);if(v==null)return r.v||null;return v>2?'beat':v<-2?'miss':'in'};
+ const VL={beat:['Beat','up'],miss:['Miss','dn'],in:['In line','nt']};
+ const pill=k=>k?`<span class="pill ${VL[k][1]}">${VL[k][0]}</span>`:'<span class="flag">no estimate</span>';
+ const src=r=>{const l=ESRC[r.s]||r.s;return r.u?`<a href="${esc(r.u)}" target="_blank" rel="noopener">${esc(l)}</a>`:esc(l)};
+ const MN={Jan:0,Feb:1,Mar:2,Apr:3,May:4,Jun:5,Jul:6,Aug:7,Sep:8,Oct:9,Nov:10,Dec:11};
+ const rdate=(t,q,r)=>r&&r.d?r.d:(q===LQ&&B[t].kp&&/\d+ \w{3} \d{4}/.test(B[t].kp.rd||'')?B[t].kp.rd:null);
+ const b=B[cur],E=ES[cur]||{},mine=ESQ.filter(q=>E[q]);
+ $('essub').textContent=`How reported results compared with what analysts expected going in. ${b.name} is set against other ${seg==='ins'?'life insurers':/^[A-Z][a-z]/.test(SN)?SN[0].toLowerCase()+SN.slice(1):SN} only; the sector table at right is the one cross-sector view.`;
+ // company tiles
+ const tl=mine.slice().reverse().map(q=>{const r=E[q],v=sp(r),k=vd(r);return `<div class="tile"><em>${q} ${esc(r.m)} vs estimate</em><strong class="${cls(v)}">${v==null?VL[k][0]:sg(v)}</strong> ${v==null?'':pill(k)}<small>${rs(r.a,0)} cr actual${ok(r.e)?' vs '+rs(r.e,0)+' cr expected':''}. ${src(r)}${r.n?'. '+esc(r.n):''}</small></div>`});
+ const ks=mine.map(q=>vd(E[q])).filter(Boolean),nb=ks.filter(k=>k==='beat').length,nm=ks.filter(k=>k==='miss').length,ni=ks.filter(k=>k==='in').length;
+ if(mine.length){const av=avg(mine.map(q=>sp(E[q])));tl.push(`<div class="tile"><em>Track record, ${mine.length} quarter${mine.length>1?'s':''}</em><strong style="font-size:18px">${nb} beat${nb===1?'':'s'} · ${ni} in line · ${nm} miss${nm===1?'':'es'}</strong><small>${ok(av)?'Average surprise '+sg(av)+'. ':''}Quarters without a published estimate aren’t counted.</small></div>`)}
+ else tl.push(`<div class="tile"><em>${LQ} vs estimate</em><strong>n/a</strong><small>I couldn’t find a published pre-result estimate for ${esc(b.name)} (no consensus poll, and no broker note giving a number). Sector peers are below.</small></div>`);
+ $('esTiles').innerHTML=tl.join('');
+ // sector bars, latest quarter
+ const lst=ST.map(t=>[t,sp((ES[t]||{})[LQ]),vd((ES[t]||{})[LQ])]);
+ const sc=lst.filter(x=>ok(x[1])).sort((a,b)=>b[1]-a[1]),un=lst.filter(x=>!ok(x[1]));
+ const CAP=30,mx=Math.min(Math.max(...sc.map(x=>Math.abs(x[1])),5),CAP);
+ $('esH').textContent=`${LQ} surprise, ${SN}`;
+ $('esBars').innerHTML=sc.map(([t,v])=>{const w=Math.min(Math.abs(v),mx)/mx*50;return `<div class="row dv" style="grid-template-columns:7.5em minmax(0,1fr) 5em"><span style="font-size:14px;${t===cur?'font-weight:800':''}">${esc(B[t].short)}</span><div class="bar dvb"><i style="${v>=0?'left:50%':'right:50%'};width:${w}%;background:${v>=0?'var(--up)':'var(--dn)'}"></i></div><span class="v ${cls(v)}">${Math.abs(v)>mx?(v>0?'>':'<')+' ':''}${sg(v)}</span></div>`}).join('')+un.map(([t,,k])=>`<div class="row dv" style="grid-template-columns:7.5em minmax(0,1fr) 5em"><span style="font-size:14px;${t===cur?'font-weight:800':''}">${esc(B[t].short)}</span><div class="bar dvb"></div><span class="v" style="font-weight:600;color:var(--mut);font-size:13px">${k?VL[k][0]:'no est.'}</span></div>`).join('');
+ const big=sc.filter(x=>Math.abs(x[1])>mx);
+ $('esCap').textContent=`Actual against estimate, sorted from biggest beat to biggest miss.${big.length?' Bars are capped at ±'+nf(mx,0)+'%; the label shows the full figure.':''}${un.length?' Companies at the bottom had no published estimate to score against.':''}`;
+ // sector summary
+ $('esSH').textContent=`Beat rate by sector, ${LQ}`;
+ $('esSec').innerHTML=`<thead><tr><th>Sector</th><th>Covered</th><th>Beats</th><th>In line</th><th>Misses</th><th>Median surprise</th></tr></thead><tbody>${ORDER.map(s=>{const ts=inSeg(s),rs_=ts.map(t=>(ES[t]||{})[LQ]).filter(Boolean),k=rs_.map(vd).filter(Boolean),m=med(rs_.map(sp));return `<tr class="${s===seg?'sel':''}"><td>${SEC[s].n}</td><td>${k.length} of ${ts.length}</td><td>${k.filter(x=>x==='beat').length}</td><td>${k.filter(x=>x==='in').length}</td><td>${k.filter(x=>x==='miss').length}</td><td class="${cls(m)}">${sg(m)}</td></tr>`}).join('')}</tbody>`;
+ // detail table
+ $('esTH').textContent=`Results against estimates, ${SN}`;
+ const rows=ST.flatMap(t=>{const e=ES[t]||{},qs=ESQ.filter(q=>e[q]).reverse();return qs.length?qs.map(q=>[t,q,e[q]]):[[t,LQ,null]]});
+ $('esT').innerHTML=`<thead><tr><th>Company</th><th>Quarter</th><th>Results</th><th>Metric</th><th>Estimate ₹cr</th><th>Actual ₹cr</th><th>Surprise</th><th>Verdict</th><th style="text-align:left">Source</th></tr></thead><tbody>${rows.map(([t,q,r])=>{const v=sp(r),d=rdate(t,q,r);return `<tr class="${t===cur?'sel':''}"><td>${esc(B[t].short)}</td><td>${q}</td><td>${d?esc(d):'–'}</td><td>${r?esc(r.m):'–'}</td><td>${r&&ok(r.e)?nf(r.e):'–'}</td><td>${r?nf(r.a):'–'}</td><td class="${cls(v)}">${v==null?'–':sg(v)}</td><td>${pill(vd(r))}</td><td style="font-size:13px;min-width:16em;text-align:left">${r?src(r)+(r.n?`<br><span style="color:var(--mut)">${esc(r.n)}</span>`:''):'<span style="color:var(--mut)">No published estimate found</span>'}</td></tr>`}).join('')}</tbody>`;
 }
 function pulse(seg){
  const SN=SEC[seg].n,ST=inSeg(seg);

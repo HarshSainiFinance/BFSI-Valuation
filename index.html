@@ -133,7 +133,8 @@ body{padding-bottom:46px}
 .card .cb{grid-column:1/-1;font-size:12px;color:var(--mut)}
 .card .pos{color:var(--up)}.card .neg{color:var(--dn)}
 .lnk{background:none;border:0;padding:0;min-height:0;font:inherit;font-weight:600;color:var(--ink);text-decoration:underline;text-decoration-color:var(--grey);text-underline-offset:3px}
-.pill{font-size:12px;font-weight:700;padding:1px 7px;border-radius:10px}.pill.up{background:light-dark(#dff3e7,#123524);color:var(--up)}.pill.dn{background:light-dark(#fbe3e1,#3a1714);color:var(--dn)}
+.pill{font-size:12px;font-weight:700;padding:1px 7px;border-radius:10px}.pill.up{background:light-dark(#dff3e7,#123524);color:var(--up)}.pill.nt{background:var(--soft);color:var(--mut)}
+.pill.dn{background:light-dark(#fbe3e1,#3a1714);color:var(--dn)}
 .dvb{background:var(--soft)}.dvb i{border-radius:3px!important}.dvb::after{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;width:1px;background:var(--mut)}
 .tape{position:fixed;left:0;right:0;bottom:0;height:44px;z-index:20;background:#0b0f14;color:#eef1f4;display:flex;overflow:hidden;border-top:1px solid #2a323c;--up:#4ccf88;--dn:#ff7b72}
 .tape .run{display:flex;flex:none;animation:tape 150s linear infinite}
@@ -191,7 +192,7 @@ html:not([data-skin=light]) .hero-band{box-shadow:inset 0 -1px 0 var(--line)}
 <div class="kv" id="kv"></div></div>
 <div><div class="ctl" id="hctl"></div><div class="cbox"><svg class="chart" id="cH" style="height:320px" role="img" aria-label="Monthly share price"></svg><div class="tip"></div></div><p class="cap" id="hcap"></p></div>
 </div></div></div>
-<nav class="sec"><div class="w"><div class="scroll"><a href="#about">About</a><a href="#ratios">Ratios</a><a href="#charts">Charts</a><a href="#peers">Peers</a><a href="#quarterly">Quarterly</a><a href="#pl">P&amp;L</a><a href="#bs">Balance sheet</a><a href="#relative">Relative</a><a href="#intrinsic">Intrinsic</a><a href="#backtest">Backtest</a><a href="#pulse">Market pulse</a><a href="#sources">Sources</a></div></div></nav>
+<nav class="sec"><div class="w"><div class="scroll"><a href="#about">About</a><a href="#ratios">Ratios</a><a href="#charts">Charts</a><a href="#peers">Peers</a><a href="#quarterly">Quarterly</a><a href="#surprise">Surprises</a><a href="#pl">P&amp;L</a><a href="#bs">Balance sheet</a><a href="#relative">Relative</a><a href="#intrinsic">Intrinsic</a><a href="#backtest">Backtest</a><a href="#pulse">Market pulse</a><a href="#sources">Sources</a></div></div></nav>
 <div class="w">
 <section id="about"><h2 id="abtH">About</h2><p class="sub" id="abt"></p>
 <div class="g2"><div><h3>Key facts</h3><dl class="facts" id="facts"></dl><h3 style="margin-top:22px" id="notesH"></h3><ul class="n" id="notes"></ul></div>
@@ -213,6 +214,14 @@ html:not([data-skin=light]) .hero-band{box-shadow:inset 0 -1px 0 var(--line)}
 <div class="g3" style="margin-top:24px" id="peerBars"></div></section>
 
 <section id="quarterly"><h2>Quarterly results</h2><p class="sub" id="qsub"></p><div class="scroll"><table class="num" id="qT"></table></div></section>
+
+<section id="surprise"><h2>Earnings surprise tracker</h2><p class="sub" id="essub"></p>
+<div class="tiles" id="esTiles"></div>
+<div class="g2" style="margin-top:24px"><div><h3 id="esH"></h3><div class="rows" id="esBars" style="margin-top:8px"></div><p class="cap" id="esCap"></p></div>
+<div><h3 id="esSH"></h3><div class="scroll"><table id="esSec"></table></div><p class="cap">Beat means actual came in more than 2% above the estimate, miss means more than 2% below, and anything within ±2% is in line. Coverage is the number of companies with a published estimate I could find.</p></div></div>
+<h3 style="margin-top:24px" id="esTH"></h3><div class="scroll"><table id="esT"></table></div>
+<p class="cap">Lenders, AMCs and exchanges are measured on profit after tax (PAT); life insurers on value of new business (VNB), which is what their results are judged on. Estimates are the last published figure before results: a street consensus (Bloomberg, LSEG, CNBC-TV18 poll) where I found one, otherwise a single brokerage’s estimate, named in the Source column. Where a broker only published core PAT against its estimate, the tracker uses core PAT and says so. Companies with no published estimate are listed but not scored.</p></section>
+
 <section id="pl"><h2>Profit &amp; loss</h2><p class="sub" id="plsub"></p><div class="scroll"><table id="plT"></table></div><h3 style="margin-top:22px" id="roeH"></h3><div class="cbox"><svg class="chart" id="cROE" style="height:200px" role="img" aria-label="ROE by year"></svg><div class="tip"></div></div></section>
 <section id="bs"><h2>Balance sheet</h2><p class="sub" id="bssub"></p><div class="scroll"><table id="bsT"></table></div></section>
 
@@ -251,11 +260,12 @@ html:not([data-skin=light]) .hero-band{box-shadow:inset 0 -1px 0 var(--line)}
 <li>Monthly prices come from <a href="https://www.digrin.com/stocks/detail/SBIN.BO/price">Digrin</a>, adjusted for splits and bonuses. A few months are missing (Shriram Finance Oct and Nov 2026, SBI Life and HDFC Life Nov 2026, Bank of India Nov 2026); LIC starts in May 2022 and KFin Tech in Dec 2022.</li>
 <li>Index levels, P/E and P/B come from NSE’s <a href="https://nsearchives.nseindia.com/content/indices/ind_close_all_11122026.csv">daily index file</a>. 1D moves and delivery % come from NSE’s security bhavcopy for 11 Dec, which I could only partly read (12 stocks).</li>
 <li>Bank ratios: <a href="https://ticker.finology.in/discover/market-update/hdfc-bank-q2-fy27-results-analysis">Finology Ticker</a>, <a href="https://compoundingai.in/market-news/sbin-q2-fy27-results-analysis">CompoundingAI</a>, <a href="https://www.sovrenn.com/knowledge/union-bank-of-india-q2-fy27-concall-rs-553-cr-net-profit-strong-deposit-growth-outlook">Sovrenn</a> and other results coverage. NBFC, insurer, AMC, broker and exchange metrics (AUM, Stage 3, VNB, EV, market share, margins, results dates): <a href="https://compoundingai.in/market-news/bajfinance-q2-fy27-results-analysis">CompoundingAI</a> results analyses, plus <a href="https://www.kotakneo.com/news/stocks/hdfc-life-insurance-share-price-in-focus-as-company-announces-q2-fy27-results/">Kotak Neo</a> for HDFC Life and <a href="https://www.theweek.in/wire-updates/business/2026/10/30/axis-max-life-s-profitability-measure-vnb-increases-21-yoy-individual-adjusted-first-year-premium-grew-12-yoy-in-h1-fy-27.html">the company release</a> for Axis Max Life. Check them against each company’s investor presentation before relying on them.</li>
+<li>Earnings surprise estimates: <a href="https://www.plindia.com/pl-research/">Prabhudas Lilladher</a> result-update reports, consensus figures quoted by Reuters (LSEG), Business Standard and Business Today (Bloomberg) and CNBC-TV18 polls. Each row in the tracker links its own source.</li>
 <li><b>Estimates and gaps:</b> anything tagged "calc" or "est." is my own work, and so is every book value per share, EV per share and growth rate. A figure shows n/a where the sources I checked didn’t give it. All forward EPS and EV figures, growth rates, target multiples and sustainable returns are my starting assumptions, not consensus estimates.</li>
 <li>Companies are only compared within their own sector: private banks with private banks, PSU banks with PSU banks, NBFCs with NBFCs, and so on.</li>
 <li>This is a model to support your own analysis, not investment advice.</li></ul></section>
 </div></main>
-<footer class="ftr"><div class="w">Last updated 14 Dec 2026 · prices as of 11 Dec 2026 close · not investment advice</div></footer>
+<footer class="ftr"><div class="w">Last updated 15 Dec 2026 · prices as of 11 Dec 2026 close · not investment advice</div></footer>
 <div class="tape" id="tape" aria-label="Price ticker"></div>
 <script>
 const QC=["Dec 2024","Mar 2025","Jun 2025","Sep 2025","Dec 2025","Mar 2026","Jun 2026","Sep 2026"];
@@ -505,6 +515,56 @@ Object.assign(PX,{"BAJFINANCE":[470.2,521.01,510.6,541.42,559.98,597.06,619.23,7
 const DAY={};
 const IDX=[["Nifty 50",25931.5,9.7,0.04,21.12,3.18],["Nifty Bank",64391.65,-161.25,-0.25,14.23,1.94],["Nifty PSU Bank",9593.9,-254.85,-2.59,8.22,1.33],["Nifty Private Bank",32039.75,106.9,0.33,18.37,2.3],["Nifty Financial Services",28977.75,57.7,0.2,17.05,2.68],["Nifty Fin Services Ex-Bank",32344.45,129.55,0.4,20.86,3.95],["Nifty Capital Markets",6195.85,87.05,1.42,48.84,13.27]];
 const ASOF="14 Dec 2026";
+// Earnings surprise data: reported profit (or VNB for life insurers) against a published pre-result estimate.
+// a = actual, e = estimate (both ₹ crore, as given by the source), s = source label, u = source link,
+// d = results date if the source states it, n = note, v = verdict when the source gives one but no number.
+// Add a new quarter by appending its label to ESQ and adding entries under that label.
+const ESQ=["Q1 FY27","Q2 FY27"];
+const ESRC={
+ PL:"Prabhudas Lilladher (PL) estimate",
+ LSEG:"LSEG consensus (Reuters)",
+ BBG:"Bloomberg consensus",
+ CNBC:"CNBC-TV18 poll"
+};
+const ES={
+HDFCBANK:{"Q2 FY27":{m:"PAT",a:19510,e:19918,s:"BBG",d:"17 Oct 2026",u:"https://www.business-standard.com/amp/industry/banking/banks-set-for-healthy-q2-profit-growth-as-fcnr-b-inflows-weigh-on-margins-126100901123_1.html",n:"Higher provisions; profit up 12.6% excluding treasury gains."}},
+ICICIBANK:{"Q2 FY27":{m:"PAT",a:14843,e:14251,s:"LSEG",d:"17 Oct 2026",u:"https://www.niftytrader.in/markets/icici-bank-q2-fy27-results-profit-loan-growth/"}},
+KOTAKBANK:{"Q2 FY27":{m:"PAT",a:4211,e:4104,s:"LSEG",d:"24 Oct 2026",u:"https://www.nst.com.my/amp/business/corporate/2026/10/1563048/indias-kotak-bank-q2-profit-rises-29pct-beats-estimates"}},
+AXISBANK:{"Q2 FY27":{m:"PAT",a:7003,e:7132,s:"CNBC",d:"17 Oct 2026",u:"https://www.niftytrader.in/markets/axis-bank-q2-fy27-results/"}},
+INDUSINDBK:{
+ "Q1 FY27":{m:"Core PAT",a:631,e:508,s:"PL",u:"https://plindia.com/ResReport/IIB-23-7-26-PL.pdf",n:"Core PAT, excluding one-offs."},
+ "Q2 FY27":{m:"Core PAT",a:902,e:816,s:"PL",d:"23 Oct 2026",u:"https://plindia.com/ResReport/IIB-24-10-26-PL.pdf",n:"Core PAT. Reported PAT was ₹1,176 cr."}},
+YESBANK:{"Q2 FY27":{m:"PAT",a:1080,e:971,s:"Average of Kotak Inst. Eq., JM Financial and Anand Rathi",u:"https://www.businesstoday.in/markets/stocks/story/yes-bank-q2-results-check-previews-key-expectations-concall-dates-time-fresh-price-targets-562125-2026-10-16",n:"Estimates ranged from ₹900 cr to ₹1,088 cr."}},
+FEDERALBNK:{"Q2 FY27":{m:"Core PAT",a:1211,e:1269,s:"PL",u:"https://plindia.com/ResReport/FB-17-10-26-PL.pdf",n:"Core PAT. Reported PAT was ₹1,386 cr; PL gave no reported-PAT estimate."}},
+BANDHANBNK:{"Q2 FY27":{m:"PAT",a:622,e:540,s:"Zee Business estimate",u:"https://www.multibagg.ai/market-pulse/articles/bandhan-bank-q2-results-preview-cmvrzmrh300682lpu4p3vxdbl"}},
+RBLBANK:{"Q2 FY27":{m:"PAT",a:482,e:479,s:"BBG",d:"12 Oct 2026",u:"https://www.businesstoday.in/markets/stocks/story/hcl-tech-rbl-bank-icici-pru-amc-q2-results-today-earnings-preview-560909-2026-10-12",n:"MOFSL expected ₹520 cr and Nuvama ₹419 cr."}},
+SBIN:{"Q2 FY27":{m:"PAT",a:23038,e:22621,s:"Bloomberg consensus (26 analysts)",d:"3 Nov 2026",u:"https://www.businesstoday.in/markets/stocks/story/sbi-shares-gain-ahead-of-q2-results-key-expectations-earnings-preview-565351-2026-11-03",n:"Includes a ₹7,288 cr exceptional gain. PL put core PAT 7.6% above its estimate."}},
+BANKBARODA:{
+ "Q1 FY27":{m:"PAT",a:1278,e:3795,s:"PL",u:"https://plindia.com/ResReport/BOB-25-7-26-PL.pdf"},
+ "Q2 FY27":{m:"PAT",a:6532,e:5449,s:"PL",u:"https://investmentguruindia.com/editorial/uploads/news-pdf/b0e90b58_BOB-31-10-26-PL.pdf",n:"Lifted by an NSE stake-sale gain. Core PAT was only 0.8% above PL’s estimate."}},
+CANBK:{"Q2 FY27":{m:"PAT",a:5175,e:4724,s:"PL",u:"https://plindia.com/ResReport/CBK-15-10-26-PL.pdf",n:"Core PAT beat PL’s estimate by 26.6%."}},
+UNIONBANK:{"Q2 FY27":{m:"PAT",a:5537,e:4920,s:"PL",u:"https://investmentguruindia.com/editorial/uploads/news-pdf/955b6e17_UNBK-20-10-26-PL.pdf",n:"Core PAT beat PL’s estimate by 17.8%."}},
+INDIANB:{
+ "Q1 FY27":{m:"PAT",a:3273,e:3225,s:"PL",u:"https://plindia.com/ResReport/INBK-14-7-26-PL.pdf"},
+ "Q2 FY27":{m:"PAT",a:3462,e:3391,s:"PL",u:"https://plindia.com/ResReport/INBK-16-10-26-PL.pdf"}},
+BAJFINANCE:{
+ "Q1 FY27":{m:"PAT",a:6081,e:5833,s:"PL",u:"https://plindia.com/ResReport/BAF-31-7-26-PL.pdf"},
+ "Q2 FY27":{m:"PAT",a:6367,e:6372,s:"PL",u:"https://investmentguruindia.com/editorial/uploads/news-pdf/18c2f556_BAF-20-10-26-PL.pdf"}},
+SHRIRAMFIN:{"Q2 FY27":{m:"PAT",a:3677,e:3223,s:"PL",u:"https://plindia.com/ResReport/SHFL-24-10-26-PL.pdf"}},
+CHOLAFIN:{
+ "Q1 FY27":{m:"PAT",a:1654,e:1586,s:"PL",u:"https://www.plindia.com/ResReport/CIFC-29-7-26-PL.pdf"},
+ "Q2 FY27":{m:"PAT",a:1630,e:1640,s:"PL",u:"https://plindia.com/ResReport/CIFC-30-10-26-PL.pdf"}},
+MUTHOOTFIN:{"Q2 FY27":{m:"PAT (standalone)",a:2978,e:2950,s:"CNBC",u:"https://www.indiaipo.in/news/detail/muthoot-finance-q2-net-profit-rises-27-to-2978-crore-nii-up-34-beats-estimates"}},
+LTF:{"Q2 FY27":{m:"PAT",a:973,e:null,v:"in",s:"Elara Securities (said “in line”, no figure)",u:"https://www.equitybulls.com/news/377282"}},
+SBILIFE:{"Q2 FY27":{m:"VNB",a:1860,e:1723,s:"PL",u:"https://plindia.com/ResReport/SBILIFE-28-10-26-PL.pdf"}},
+HDFCLIFE:{
+ "Q1 FY27":{m:"VNB",a:879,e:839,s:"PL",u:"https://plindia.com/ResReport/HDFCLIFE-16-7-26-PL.pdf"},
+ "Q2 FY27":{m:"VNB",a:1158,e:1090,s:"PL",u:"https://plindia.com/ResReport/HDFCLIFE-16-10-26-PL.pdf"}},
+ICICIPRULI:{"Q2 FY27":{m:"VNB",a:712,e:670.6,s:"PL",u:"https://plindia.com/ResReport/IPRU-14-10-26-PL.pdf"}},
+HDFCAMC:{"Q2 FY27":{m:"PAT",a:750,e:696,s:"PL",u:"https://plindia.com/ResReport/HDFCAMC-16-10-26-PL.pdf"}},
+"NAM-INDIA":{"Q2 FY27":{m:"PAT",a:324,e:420,s:"PL",u:"https://investmentguruindia.com/editorial/uploads/news-pdf/c67888b6_NAM-23-10-26-PL.pdf",n:"Hit by a one-time regulatory payout. Core PAT was 0.6% above PL’s estimate."}},
+MCX:{"Q2 FY27":{m:"PAT",a:455,e:529,s:"Motilal Oswal (MOFSL) estimate",u:"https://www.businesstoday.in/markets/stocks/story/mcx-shares-tumble-despite-130-yoy-growth-in-pat-heres-why-565564-2026-11-04",n:"MOFSL said PAT missed its estimate by 14%; the estimate shown is backed out from that. Shares fell up to 6.9% the next day."}}
+};
 {
 const $=id=>document.getElementById(id);
 const T=Object.keys(B);
@@ -649,7 +709,7 @@ function render(){
  $('kv').innerHTML=kv.map(([a,v])=>`<div><em>${a}</em><strong>${v}</strong></div>`).join('');
  rangeCtl($('hctl'),()=>hr,n=>hr=n);
  chart($('cH'),MONTHS.slice(-hr),[{v:px.slice(-hr)}],{f:v=>rs(v)});
- about(b,bank);ratios(b,bank,seg);charts(b,bank,seg);peers(b,ST,seg);tables(b,bank,seg);relative(b,ST,seg,st);intrinsic(b,st,V,ins,YL);backtest(b,seg);pulse(seg);
+ about(b,bank);ratios(b,bank,seg);charts(b,bank,seg);peers(b,ST,seg);tables(b,bank,seg);relative(b,ST,seg,st);intrinsic(b,st,V,ins,YL);backtest(b,seg);surprise(seg);pulse(seg);
 }
 function about(b,bank){
  $('abtH').textContent=bank?'About the bank':'About the company';
@@ -815,6 +875,39 @@ function backtest(b,seg){
  const labs=hits.map(h=>MONTHS[h[0]]);
  chart($('cBt'),labs.length?labs:['none'],[{v:labs.length?r:[null]}],{bars:1,zero:1,f:v=>sg(v,1),extra:i=>hits[i]?' · '+lbl+' then '+f(S[hits[i][0]]):''});
  $('btcap').textContent=hits.length<4?'Too few similar months for a meaningful read; treat this as anecdotal.':'Each bar is the price return in the 12 months after a month when '+lbl+' was within 10% of today’s. Windows overlap and the history only starts in 2021, so this is a sanity check, not a forecast.';
+}
+function surprise(seg){
+ const SN=SEC[seg].n,ST=inSeg(seg),LQ=ESQ[ESQ.length-1];
+ const sp=r=>r&&ok(r.e)&&r.e?(r.a/r.e-1)*100:null;
+ const vd=r=>{if(!r)return null;const v=sp(r);if(v==null)return r.v||null;return v>2?'beat':v<-2?'miss':'in'};
+ const VL={beat:['Beat','up'],miss:['Miss','dn'],in:['In line','nt']};
+ const pill=k=>k?`<span class="pill ${VL[k][1]}">${VL[k][0]}</span>`:'<span class="flag">no estimate</span>';
+ const src=r=>{const l=ESRC[r.s]||r.s;return r.u?`<a href="${esc(r.u)}" target="_blank" rel="noopener">${esc(l)}</a>`:esc(l)};
+ const MN={Jan:0,Feb:1,Mar:2,Apr:3,May:4,Jun:5,Jul:6,Aug:7,Sep:8,Oct:9,Nov:10,Dec:11};
+ const rdate=(t,q,r)=>r&&r.d?r.d:(q===LQ&&B[t].kp&&/\d+ \w{3} \d{4}/.test(B[t].kp.rd||'')?B[t].kp.rd:null);
+ const b=B[cur],E=ES[cur]||{},mine=ESQ.filter(q=>E[q]);
+ $('essub').textContent=`How reported results compared with what analysts expected going in. ${b.name} is set against other ${seg==='ins'?'life insurers':/^[A-Z][a-z]/.test(SN)?SN[0].toLowerCase()+SN.slice(1):SN} only; the sector table at right is the one cross-sector view.`;
+ // company tiles
+ const tl=mine.slice().reverse().map(q=>{const r=E[q],v=sp(r),k=vd(r);return `<div class="tile"><em>${q} ${esc(r.m)} vs estimate</em><strong class="${cls(v)}">${v==null?VL[k][0]:sg(v)}</strong> ${v==null?'':pill(k)}<small>${rs(r.a,0)} cr actual${ok(r.e)?' vs '+rs(r.e,0)+' cr expected':''}. ${src(r)}${r.n?'. '+esc(r.n):''}</small></div>`});
+ const ks=mine.map(q=>vd(E[q])).filter(Boolean),nb=ks.filter(k=>k==='beat').length,nm=ks.filter(k=>k==='miss').length,ni=ks.filter(k=>k==='in').length;
+ if(mine.length){const av=avg(mine.map(q=>sp(E[q])));tl.push(`<div class="tile"><em>Track record, ${mine.length} quarter${mine.length>1?'s':''}</em><strong style="font-size:18px">${nb} beat${nb===1?'':'s'} · ${ni} in line · ${nm} miss${nm===1?'':'es'}</strong><small>${ok(av)?'Average surprise '+sg(av)+'. ':''}Quarters without a published estimate aren’t counted.</small></div>`)}
+ else tl.push(`<div class="tile"><em>${LQ} vs estimate</em><strong>n/a</strong><small>I couldn’t find a published pre-result estimate for ${esc(b.name)} (no consensus poll, and no broker note giving a number). Sector peers are below.</small></div>`);
+ $('esTiles').innerHTML=tl.join('');
+ // sector bars, latest quarter
+ const lst=ST.map(t=>[t,sp((ES[t]||{})[LQ]),vd((ES[t]||{})[LQ])]);
+ const sc=lst.filter(x=>ok(x[1])).sort((a,b)=>b[1]-a[1]),un=lst.filter(x=>!ok(x[1]));
+ const CAP=30,mx=Math.min(Math.max(...sc.map(x=>Math.abs(x[1])),5),CAP);
+ $('esH').textContent=`${LQ} surprise, ${SN}`;
+ $('esBars').innerHTML=sc.map(([t,v])=>{const w=Math.min(Math.abs(v),mx)/mx*50;return `<div class="row dv" style="grid-template-columns:7.5em minmax(0,1fr) 5em"><span style="font-size:14px;${t===cur?'font-weight:800':''}">${esc(B[t].short)}</span><div class="bar dvb"><i style="${v>=0?'left:50%':'right:50%'};width:${w}%;background:${v>=0?'var(--up)':'var(--dn)'}"></i></div><span class="v ${cls(v)}">${Math.abs(v)>mx?(v>0?'>':'<')+' ':''}${sg(v)}</span></div>`}).join('')+un.map(([t,,k])=>`<div class="row dv" style="grid-template-columns:7.5em minmax(0,1fr) 5em"><span style="font-size:14px;${t===cur?'font-weight:800':''}">${esc(B[t].short)}</span><div class="bar dvb"></div><span class="v" style="font-weight:600;color:var(--mut);font-size:13px">${k?VL[k][0]:'no est.'}</span></div>`).join('');
+ const big=sc.filter(x=>Math.abs(x[1])>mx);
+ $('esCap').textContent=`Actual against estimate, sorted from biggest beat to biggest miss.${big.length?' Bars are capped at ±'+nf(mx,0)+'%; the label shows the full figure.':''}${un.length?' Companies at the bottom had no published estimate to score against.':''}`;
+ // sector summary
+ $('esSH').textContent=`Beat rate by sector, ${LQ}`;
+ $('esSec').innerHTML=`<thead><tr><th>Sector</th><th>Covered</th><th>Beats</th><th>In line</th><th>Misses</th><th>Median surprise</th></tr></thead><tbody>${ORDER.map(s=>{const ts=inSeg(s),rs_=ts.map(t=>(ES[t]||{})[LQ]).filter(Boolean),k=rs_.map(vd).filter(Boolean),m=med(rs_.map(sp));return `<tr class="${s===seg?'sel':''}"><td>${SEC[s].n}</td><td>${k.length} of ${ts.length}</td><td>${k.filter(x=>x==='beat').length}</td><td>${k.filter(x=>x==='in').length}</td><td>${k.filter(x=>x==='miss').length}</td><td class="${cls(m)}">${sg(m)}</td></tr>`}).join('')}</tbody>`;
+ // detail table
+ $('esTH').textContent=`Results against estimates, ${SN}`;
+ const rows=ST.flatMap(t=>{const e=ES[t]||{},qs=ESQ.filter(q=>e[q]).reverse();return qs.length?qs.map(q=>[t,q,e[q]]):[[t,LQ,null]]});
+ $('esT').innerHTML=`<thead><tr><th>Company</th><th>Quarter</th><th>Results</th><th>Metric</th><th>Estimate ₹cr</th><th>Actual ₹cr</th><th>Surprise</th><th>Verdict</th><th style="text-align:left">Source</th></tr></thead><tbody>${rows.map(([t,q,r])=>{const v=sp(r),d=rdate(t,q,r);return `<tr class="${t===cur?'sel':''}"><td>${esc(B[t].short)}</td><td>${q}</td><td>${d?esc(d):'–'}</td><td>${r?esc(r.m):'–'}</td><td>${r&&ok(r.e)?nf(r.e):'–'}</td><td>${r?nf(r.a):'–'}</td><td class="${cls(v)}">${v==null?'–':sg(v)}</td><td>${pill(vd(r))}</td><td style="font-size:13px;min-width:16em;text-align:left">${r?src(r)+(r.n?`<br><span style="color:var(--mut)">${esc(r.n)}</span>`:''):'<span style="color:var(--mut)">No published estimate found</span>'}</td></tr>`}).join('')}</tbody>`;
 }
 function pulse(seg){
  const SN=SEC[seg].n,ST=inSeg(seg);
