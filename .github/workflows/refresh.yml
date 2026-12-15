@@ -16,6 +16,9 @@ jobs:
           python-version: '3.12'
       - name: Fetch prices and index levels
         run: python scripts/refresh.py
+      - name: Fetch daily OHLC history for the price chart
+        run: python scripts/history.py
+        continue-on-error: true
       - name: Rebuild page
         run: python scripts/build.py
       - name: Commit if changed
