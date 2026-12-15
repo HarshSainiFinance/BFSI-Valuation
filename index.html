@@ -833,7 +833,6 @@ function sidePanels(b,st,V,ins,YL){
  <div class="spk">${kv.map(([x,y])=>`<div><em>${x}</em><strong>${y}</strong></div>`).join('')}</div>
  <h4>52-week range</h4>${pos==null?'<p class="spm">n/a</p>':`<div class="rng"><i style="left:${pos.toFixed(1)}%"></i></div><div class="rngl"><span>${rs(b.lo)}</span><span>${rs(b.hi)}</span></div>`}
  <h4>Targets <small>on ${YL[st.y]}</small></h4><div class="sps">${sc.map(([n,o])=>`<div class="${n==='Base'?'b':''}"><em>${n}</em><strong>${rs(o.tp)}</strong><span class="${cls(o.up)}">${sg(o.up)}</span></div>`).join('')}</div>
- <p class="spm">My own assumptions, not broker targets. <a href="#intrinsic">Edit them</a></p>
  <h4>Earnings surprise <small>${LQ}</small></h4>${es}<p class="spm"><a href="#surprise">See the tracker</a></p>
  ${CC[cur]?`<div class="docs">${docLinks(CC[cur])}</div>`:''}`;
 }
