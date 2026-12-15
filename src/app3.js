@@ -122,6 +122,36 @@ function cards(){
 }
 $('cl').onclick=()=>$('cards').scrollBy({left:-280,behavior:'smooth'});$('cr').onclick=()=>$('cards').scrollBy({left:280,behavior:'smooth'});
 
+// ---------- side panels (wide screens only; hidden by CSS below 1360px) ----------
+function sideList(){
+ const row=t=>{const b=B[t],v=b.day?b.day[0]:null;return `<button type="button" class="sr" data-t="${t}" data-q="${esc((t+' '+b.name+' '+b.short+' '+b.alias.join(' ')).toLowerCase())}"><span class="sn">${esc(b.name)}</span><span class="sp2">${rs(b.price,b.price<100?2:0)}</span><span class="sc2 ${cls(v)}">${ok(v)?(v>=0?'▲':'▼')+nf(Math.abs(v),2)+'%':'n/a'}</span></button>`};
+ $('splL').innerHTML=ORDER.map(s=>`<div class="sg" data-s="${s}"><h4>${SEC[s].n}<small>${inSeg(s).length}</small></h4>${inSeg(s).map(row).join('')}</div>`).join('')+'<p class="spe" id="splE" hidden>No match. Try a ticker such as SBIN.</p>';
+ $('splL').querySelectorAll('.sr').forEach(x=>x.onclick=()=>go(x.dataset.t));
+ const q=$('splQ');
+ q.addEventListener('input',()=>{const v=q.value.trim().toLowerCase();let n=0;$('splL').querySelectorAll('.sg').forEach(g=>{let k=0;g.querySelectorAll('.sr').forEach(r=>{const m=!v||r.dataset.q.includes(v);r.hidden=!m;if(m)k++});g.hidden=!k;n+=k});$('splE').hidden=!!n});
+ q.addEventListener('keydown',e=>{if(e.key==='Enter'){const r=$('splL').querySelector('.sr:not([hidden])');if(r){go(r.dataset.t);q.value='';q.dispatchEvent(new Event('input'))}}});
+}
+function sidePanels(b,st,V,ins,YL){
+ if(!sidePanels.done){sidePanels.done=1;sideList()}
+ const L=$('splL');L.querySelectorAll('.sr').forEach(r=>{const on=r.dataset.t===cur;r.classList.toggle('on',on);r.setAttribute('aria-current',on?'true':'false')});
+ const a=L.querySelector('.sr.on');if(a&&getComputedStyle($('spl')).display!=='none'){const box=$('splS'),top=a.offsetTop-box.offsetTop;if(top<box.scrollTop||top+a.offsetHeight>box.scrollTop+box.clientHeight)box.scrollTop=top-box.clientHeight/2+a.offsetHeight/2}
+ const d=b.day?b.day[0]:null,pos=ok(b.lo)&&ok(b.hi)&&b.hi>b.lo?Math.max(0,Math.min(100,(b.price-b.lo)/(b.hi-b.lo)*100)):null;
+ const kv=[['Market cap',ok(b.mcap)?rs(b.mcap,0)+' cr':'n/a'],['P/E (TTM)',ok(b.pe)?nf(b.pe,1)+'×':'n/a'],ins?['P/EV',ok(b.pev)?nf(b.pev,2)+'×':'n/a']:['P/B',ok(b.pb)?nf(b.pb,2)+'×':'n/a'],['ROE',pc(b.roe)]];
+ const LQ=ESQ[ESQ.length-1],r=(ES[cur]||{})[LQ];
+ let es='<p class="spm">No pre-result estimate found for '+LQ+'.</p>';
+ if(r){const v=ok(r.e)&&r.e?(r.a/r.e-1)*100:null,k=v==null?r.v:v>2?'beat':v<-2?'miss':'in',VL={beat:['Beat','up'],miss:['Miss','dn'],in:['In line','nt']};
+  es=`<div class="spes">${k&&VL[k]?`<span class="pill ${VL[k][1]}">${VL[k][0]}</span>`:''}<span>${esc(r.m)} ${ok(r.a)?rs(r.a,0)+' cr':''}${ok(r.e)?` vs est. ${rs(r.e,0)} cr`:''}${v!=null?` <b class="${cls(v)}">(${sg(v)})</b>`:''}</span></div>`}
+ const sc=[['Bear',V.bear],['Base',V.base],['Bull',V.bull]];
+ $('spr').innerHTML=`<div class="sph"><b>${esc(b.name)}</b><span class="badge">${SEC[b.seg].s}</span></div>
+ <div class="spx">${rs(b.price,b.price<100?2:0)} ${d!=null?`<span class="${cls(d)}">${sg(d,2)}</span>`:''}</div><small class="spm">${esc(pdate(cur))}</small>
+ <div class="spk">${kv.map(([x,y])=>`<div><em>${x}</em><strong>${y}</strong></div>`).join('')}</div>
+ <h4>52-week range</h4>${pos==null?'<p class="spm">n/a</p>':`<div class="rng"><i style="left:${pos.toFixed(1)}%"></i></div><div class="rngl"><span>${rs(b.lo)}</span><span>${rs(b.hi)}</span></div>`}
+ <h4>Targets <small>on ${YL[st.y]}</small></h4><div class="sps">${sc.map(([n,o])=>`<div class="${n==='Base'?'b':''}"><em>${n}</em><strong>${rs(o.tp)}</strong><span class="${cls(o.up)}">${sg(o.up)}</span></div>`).join('')}</div>
+ <p class="spm">My own assumptions, not broker targets. <a href="#intrinsic">Edit them</a></p>
+ <h4>Earnings surprise <small>${LQ}</small></h4>${es}<p class="spm"><a href="#surprise">See the tracker</a></p>
+ ${CC[cur]?`<div class="docs">${docLinks(CC[cur])}</div>`:''}`;
+}
+
 // ---------- render ----------
 function render(){
  const b=B[cur],seg=b.seg,ST=inSeg(seg),bank=isBank(cur),st=vs(cur),px=PX[cur],S=SEC[seg],ins=seg==='ins';
@@ -142,7 +172,7 @@ function render(){
  $('kv').innerHTML=kv.map(([a,v])=>`<div><em>${a}</em><strong>${v}</strong></div>`).join('');
  rangeCtl($('hctl'),()=>hr,n=>hr=n);
  chart($('cH'),MONTHS.slice(-hr),[{v:px.slice(-hr)}],{f:v=>rs(v)});
- about(b,bank);ratios(b,bank,seg);charts(b,bank,seg);peers(b,ST,seg);tables(b,bank,seg);relative(b,ST,seg,st);intrinsic(b,st,V,ins,YL);backtest(b,seg);surprise(seg);concall(b);pulse(seg);
+ about(b,bank);ratios(b,bank,seg);charts(b,bank,seg);peers(b,ST,seg);tables(b,bank,seg);relative(b,ST,seg,st);intrinsic(b,st,V,ins,YL);backtest(b,seg);surprise(seg);concall(b);pulse(seg);sidePanels(b,st,V,ins,YL);
 }
 const ICO={ppt:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4M7 13l3-3 3 2 4-4"/></svg>',tr:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h6"/></svg>',rec:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M10 8l6 4-6 4z"/></svg>'};
 const CCSRC={ca:'CompoundingAI / Cofacto call coverage',cf:'Cofacto call coverage',sv:'Sovrenn concall coverage',tr:'the company’s call transcript'};
