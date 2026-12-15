@@ -22,7 +22,21 @@ def tickers():
 
 
 def fetch(t):
-    sym = urllib.request.quote(t + '.NS')
+    """NSE series first; if it is short (Yahoo sometimes truncates one), try the BSE series and keep the longer."""
+    rows = fetch_sym(t + '.NS')
+    if len(rows) < 1000:
+        try:
+            alt = fetch_sym(t + '.BO')
+            if len(alt) > len(rows) + 60 and alt[-1][0] >= rows[-1][0]:
+                print(t, 'using BSE series', len(alt), 'days instead of', len(rows))
+                rows = alt
+        except Exception as e:
+            print(t, 'BSE fallback failed', e)
+    return rows
+
+
+def fetch_sym(sym):
+    sym = urllib.request.quote(sym)
     err = None
     for host in ('query1', 'query2', 'query1'):
         url = f'https://{host}.finance.yahoo.com/v8/finance/chart/{sym}?range=10y&interval=1d&includeAdjustedClose=false&events=split'

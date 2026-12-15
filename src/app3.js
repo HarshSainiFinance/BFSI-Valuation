@@ -91,6 +91,53 @@ const spark=(v,c)=>{const a=v.filter(ok);if(a.length<2)return'';const lo=Math.mi
 const ro=new ResizeObserver(es=>es.forEach(e=>e.target._d&&e.target._d()));
 ['cH','cPE','cPB','cEPS','cNPA','cROE','cSc','cSh','cBt'].forEach(i=>ro.observe($(i)));
 
+// ---------- price chart: candles or line, 6M to 10Y ----------
+const PR=[['6M','d',182],['1Y','d',366],['3Y','w',1096],['5Y','w',1827],['10Y','m',3653]];
+let hrk='1Y',hmode='candle';
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const dOf=n=>new Date(n*864e5),fdate=d=>d.getUTCDate()+' '+MON[d.getUTCMonth()]+' '+d.getUTCFullYear();
+function bars(t,k){const o=(typeof OHLC!=='undefined'&&OHLC[t])||null;if(!o)return null;const [,f,span]=PR.find(r=>r[0]===k),s=o[f];if(!s)return null;
+ const out=[];let day=s.s;for(let i=0;i*4<s.v.length;i++){if(i)day+=s.t[i-1];out.push({n:day,o:s.v[4*i],h:s.v[4*i+1],l:s.v[4*i+2],c:s.v[4*i+3]})}
+ const last=out[out.length-1].n,dd=o.d;let ld=dd.s;dd.t.forEach(x=>ld+=x);return {f,last:ld,bars:out.filter(b=>b.n>last-span)}}
+function pchart(svg,P,mode){
+ const draw=()=>{const W=svg.clientWidth||600,H=svg.clientHeight||320,L=56,R=12,Tp=12,Bt=26,B=P.bars,n=B.length,cd=mode==='candle';
+  let lo=Infinity,hi=-Infinity;for(const b of B){lo=Math.min(lo,cd?b.l:b.c);hi=Math.max(hi,cd?b.h:b.c)}const pad=(hi-lo)*.06||1;lo-=pad;hi+=pad;
+  const bw=(W-L-R)/n,x=i=>L+bw*(i+.5),y=v=>Tp+(H-Tp-Bt)*(1-(v-lo)/(hi-lo));
+  let g='';const st=(hi-lo)/4;for(let k=0;k<=4;k++){const v=lo+st*k;g+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L-6}" y="${y(v)+4}" font-size="12" text-anchor="end" fill="var(--mut)">${esc(rs(v,v<100?1:0))}</text>`}
+  // x labels on month or year boundaries, thinned to fit
+  const months=(dOf(B[n-1].n).getUTCFullYear()-dOf(B[0].n).getUTCFullYear())*12+dOf(B[n-1].n).getUTCMonth()-dOf(B[0].n).getUTCMonth()+1,fit=Math.max(1,Math.floor((W-L-R)/78));
+  const step=[1,2,3,6,12,24].find(s=>months/s<=fit)||24;let pm=null;
+  B.forEach((b,i)=>{const d=dOf(b.n),m=d.getUTCFullYear()*12+d.getUTCMonth();if(pm!==null&&m!==pm&&m%step===0){const lab=step>=12?String(d.getUTCFullYear()):MON[d.getUTCMonth()]+" '"+String(d.getUTCFullYear()).slice(2);if(x(i)>L+20&&x(i)<W-R-20)g+=`<text x="${x(i)}" y="${H-6}" font-size="12" text-anchor="middle" fill="var(--mut)">${lab}</text>`}pm=m});
+  if(cd){const body=Math.max(1,Math.min(14,bw*.7));let uw='',dw='',ub='',db='';
+   B.forEach((b,i)=>{const up=b.c>=b.o,X=x(i).toFixed(1),w=`M${X} ${y(b.h).toFixed(1)}V${y(b.l).toFixed(1)}`,t=y(Math.max(b.o,b.c)),hh=Math.max(1,Math.abs(y(b.o)-y(b.c))),r=`M${(x(i)-body/2).toFixed(1)} ${t.toFixed(1)}h${body.toFixed(1)}v${hh.toFixed(1)}h${(-body).toFixed(1)}z`;if(up){uw+=w;ub+=r}else{dw+=w;db+=r}});
+   g+=`<path d="${uw}" stroke="var(--up)" stroke-width="1" fill="none"/><path d="${dw}" stroke="var(--dn)" stroke-width="1" fill="none"/><path d="${ub}" fill="var(--up)"/><path d="${db}" fill="var(--dn)"/>`}
+  else{let d='';B.forEach((b,i)=>d+=(i?'L':'M')+x(i).toFixed(1)+' '+y(b.c).toFixed(1));
+   g+=`<path d="${d}L${x(n-1).toFixed(1)} ${H-Bt}L${x(0).toFixed(1)} ${H-Bt}z" fill="var(--ink)" opacity=".07"/><path d="${d}" fill="none" stroke="var(--ink)" stroke-width="2"/>`}
+  g+=`<line class="xh" y1="${Tp}" y2="${H-Bt}" stroke="var(--mut)" stroke-width="1" style="display:none"/><circle class="dot" r="5" fill="var(--ink)" stroke="var(--bg)" stroke-width="2" style="display:none"/><rect x="${L}" y="0" width="${W-L-R}" height="${H}" fill="transparent" class="hit"/>`;
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=g;
+  const tip=svg.parentNode.querySelector('.tip'),xh=svg.querySelector('.xh'),dot=svg.querySelector('.dot'),hit=svg.querySelector('.hit'),pf=v=>rs(v,v<100?2:v<1000?1:0);
+  const mv=e=>{const r=svg.getBoundingClientRect(),i=Math.max(0,Math.min(n-1,Math.floor((e.clientX-r.left-L)/bw))),b=B[i],pv=i?B[i-1].c:null,ch=pv?(b.c/pv-1)*100:null;
+   xh.setAttribute('x1',x(i));xh.setAttribute('x2',x(i));xh.style.display='';if(!cd){dot.setAttribute('cx',x(i));dot.setAttribute('cy',y(b.c));dot.style.display=''}
+   const lab=P.f==='d'?fdate(dOf(b.n)):P.f==='w'?'Week of '+fdate(dOf(b.n)):MON[dOf(b.n).getUTCMonth()]+' '+dOf(b.n).getUTCFullYear();
+   tip.textContent=lab+' · '+(cd?`O ${pf(b.o)} H ${pf(b.h)} L ${pf(b.l)} C ${pf(b.c)}`:pf(b.c))+(ch==null?'':` (${sg(ch,2)})`);tip.style.display='block';
+   tip.style.left=Math.max(0,Math.min(x(i)+10,W-tip.offsetWidth-4))+'px';tip.style.top='4px'};
+  hit.addEventListener('pointermove',mv);hit.addEventListener('pointerleave',()=>{tip.style.display='none';xh.style.display='none';dot.style.display='none'})};
+ svg._d=draw;draw();
+}
+function priceChart(b){
+ const P=bars(cur,hrk),el=$('hctl');
+ el.innerHTML=PR.map(([k])=>`<button type="button" data-k="${k}" class="${hrk===k?'on':''}" aria-pressed="${hrk===k}">${k}</button>`).join('')+
+  `<span class="seg2" role="group" aria-label="Chart type">${[['candle','Candles'],['line','Line']].map(([k,l])=>`<button type="button" data-m="${k}" class="${hmode===k?'on':''}" aria-pressed="${hmode===k}">${l}</button>`).join('')}</span>`;
+ el.querySelectorAll('[data-k]').forEach(x=>x.onclick=()=>{hrk=x.dataset.k;priceChart(b)});
+ el.querySelectorAll('[data-m]').forEach(x=>x.onclick=()=>{hmode=x.dataset.m;priceChart(b)});
+ if(!P||P.bars.length<2){const n={'6M':6,'1Y':12,'3Y':36,'5Y':60,'10Y':72}[hrk];chart($('cH'),MONTHS.slice(-n),[{v:PX[cur].slice(-n)}],{f:v=>rs(v)});
+  $('hcap').textContent='Daily history is unavailable for this company, so this is the monthly close (up to 6 years).';return}
+ pchart($('cH'),P,hmode);
+ const B=P.bars,ch=(B[B.length-1].c/B[0].o-1)*100;
+ $('cH').setAttribute('aria-label',`${b.name} share price, ${hrk}, ${hmode==='candle'?'candlestick':'line'} chart`);
+ $('hcap').innerHTML=`${hrk} change <b class="${cls(ch)}">${sg(ch,1)}</b>. ${{d:'Daily',w:'Weekly',m:'Monthly'}[P.f]} ${hmode==='candle'?'candles':'closes'}, split and bonus adjusted. Last close ${fdate(dOf(P.last))}.`;
+}
+
 let cur='HDFCBANK',hr=12,rr=60,btm=null;
 const ranges=[['1Y',12],['3Y',36],['6Y',72]];
 function rangeCtl(el,get,set){el.innerHTML=ranges.map(([l,n])=>`<button type="button" data-n="${n}" class="${get()===n?'on':''}">${l}</button>`).join('');
@@ -162,7 +209,6 @@ function render(){
  $('chips').querySelectorAll('button').forEach(x=>x.onclick=()=>go(x.dataset.t));
  $('nm').innerHTML=esc(b.name)+`<span class="badge">${S.s}</span>`;
  $('tk').textContent=`NSE: ${cur}`+(b.bse?` · BSE: ${b.bse}`:'')+` · Face value ₹${b.fv}`;
- $('hcap').textContent='Monthly close, split and bonus adjusted. The last point is the latest price ('+pdate(cur)+').';
  $('px').innerHTML=`${rs(b.price,b.price<100?2:0)} <small>${esc(pdate(cur))}</small>`;
  const offH=(b.price/b.hi-1)*100,abv=b.sma?(b.price/b.sma-1)*100:null;
  const chip=(l,v,c='')=>`<span class="hc"><em>${l}</em><b class="${c}">${v}</b></span>`;
@@ -171,8 +217,7 @@ function render(){
  $('slab').innerHTML=`<span>Base-case target on ${YL[st.y]}</span><b>${rs(V.base.tp)} <span style="font-size:20px">(${sg(V.base.up)})</span></b><span>Bear ${rs(V.bear.tp)} · Bull ${rs(V.bull.tp)} · Probability-weighted ${rs(V.w)}</span>`;
  const kv=[['Market cap',rs(b.mcap,0)+' cr'],['P/E (TTM)',nf(b.pe,1)+'×'],ins?['P/EV',ok(b.pev)?nf(b.pev,2)+'×':'n/a']:['P/B',nf(b.pb,2)+'×'],['Book value',rs(b.bv)],['ROE',pc(b.roe)],['Dividend yield',pc(b.dy,2)]];
  $('kv').innerHTML=kv.map(([a,v])=>`<div><em>${a}</em><strong>${v}</strong></div>`).join('');
- rangeCtl($('hctl'),()=>hr,n=>hr=n);
- chart($('cH'),MONTHS.slice(-hr),[{v:px.slice(-hr)}],{f:v=>rs(v)});
+ priceChart(b);
  about(b,bank);ratios(b,bank,seg);charts(b,bank,seg);peers(b,ST,seg);tables(b,bank,seg);relative(b,ST,seg,st);intrinsic(b,st,V,ins,YL);backtest(b,seg);surprise(seg);concall(b);pulse(seg);sidePanels(b,st,V,ins,YL);
 }
 const ICO={ppt:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4M7 13l3-3 3 2 4-4"/></svg>',tr:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h6"/></svg>',rec:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M10 8l6 4-6 4z"/></svg>'};
