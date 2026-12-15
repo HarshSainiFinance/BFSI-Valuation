@@ -1,6 +1,10 @@
-# Indian BFSI valuation model
+# BFSI Lens
 
-An interactive valuation model for 38 Indian financial stocks in six sectors: private banks, PSU banks, NBFCs, life insurance, capital markets and market infrastructure. Everything (data, charts, logic) is inside one file, `index.html`, with no server and no build step.
+*Valuation and insight across Indian financials.*
+
+Live at https://harshsainifinance.github.io/BFSI-Valuation/
+
+BFSI Lens is an interactive valuation tool for 38 Indian financial stocks in six sectors: private banks, PSU banks, NBFCs, life insurance, capital markets and market infrastructure. Everything (data, charts, logic) is inside one file, `index.html`, with no server and no build step.
 
 ## Put it on GitHub Pages
 1. Create a new repository on GitHub (it can be public or private with Pages enabled).
@@ -13,7 +17,7 @@ To update, replace `index.html` with a newer version and commit. Pages redeploys
 ## Data
 - Prices and financials are embedded and refreshed at end of day. The "last updated" line in the footer shows the date.
 - Sources: Screener.in (financials, prices), Digrin (monthly price history), NSE (index levels), and published Q2 FY27 results coverage for sector metrics. The Sources section on the page lists them.
-- Bear, base and bull assumptions are starting assumptions in the model, not brokerage estimates. Every one can be edited in the page, and edits are saved in your browser.
+- Bear, base and bull assumptions are starting assumptions in BFSI Lens, not brokerage estimates. Every one can be edited in the page, and edits are saved in your browser.
 
 ## Automatic end-of-day refresh
 `.github/workflows/refresh.yml` runs on weekdays at 5:15 PM IST (and again at 7:45 PM IST). It runs `scripts/refresh.py`, which reads each company's latest price, day change and price date from Screener.in and the NSE daily index file, rebuilds `index.html` with `scripts/build.py`, and commits the result. You can also run it by hand from the **Actions** tab ("Run workflow"). If a source can't be read, the previous values are kept.
