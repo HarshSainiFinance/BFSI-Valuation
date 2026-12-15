@@ -294,7 +294,7 @@ body{padding-left:var(--spl);padding-right:var(--spr)}
 <div><h3 id="sch"></h3><div class="cbox"><svg class="chart" id="cSc" style="height:300px" role="img" aria-label="Valuation against returns"></svg><div class="tip"></div></div><p class="cap" id="scap"></p></div></div></section>
 
 <section id="intrinsic"><div class="band"><svg class="art2" viewBox="0 0 520 260" aria-hidden="true"><g fill="none" stroke="var(--acc)" stroke-opacity=".18" stroke-width="2"><path d="M10 240h500"/><rect x="40" y="170" width="60" height="70" rx="4"/><rect x="140" y="120" width="60" height="120" rx="4"/><rect x="240" y="80" width="60" height="160" rx="4"/><rect x="340" y="40" width="60" height="200" rx="4"/><path d="M30 190 L170 130 L270 95 L380 30 L470 10" stroke-dasharray="6 6"/><circle cx="470" cy="10" r="6"/></g><g fill="none" stroke="var(--acc)" stroke-opacity=".12" stroke-width="2"><circle cx="460" cy="170" r="40"/><circle cx="460" cy="170" r="30"/><path d="M446 154h28M446 164h28M452 154c18 0 18 20 0 20l18 18"/></g></svg>
-<h2 id="ivH"></h2><p class="sub" id="ivsub"></p>
+<h2 id="ivH"></h2>
 <div class="ctl"><label class="tick" for="vy">Value on</label><select id="vy"></select><button id="rst" type="button">Reset assumptions</button></div>
 <div id="anch" class="tiles" style="margin:10px 0 18px"></div>
 <div class="scroll"><table class="inp" id="vT"></table></div>
@@ -1003,7 +1003,6 @@ function scatter(seg){const svg=$('cSc'),ins=seg==='ins',pe=SEC[seg].m==='pe';
 function intrinsic(b,st,V,ins,YL){
  const bank=isBank(cur);
  $('ivH').textContent=ins?'Intrinsic valuation: projected embedded value × target P/EV':'Intrinsic valuation: projected EPS × target P/E';
- $('ivsub').textContent=ins?'Life insurers are valued on embedded value (the present value of in-force profits plus net worth), not on accounting profit. Roll EV forward at your assumed growth (close to operating RoEV) and apply a P/EV multiple. Every white cell can be edited, edits are remembered in this browser, and Reset returns to my starting assumptions.':(bank?'No DCF for banks. ':seg2txt(b.seg))+'Start from FY27 EPS, grow it for two more years, and apply a P/E to the chosen year’s EPS. Every white cell can be edited, edits are remembered in this browser, and Reset returns to my starting assumptions.';
  $('vy').innerHTML=YL.map((l,i)=>`<option value="${i}" ${i===st.y?'selected':''}>${l}${i===1?' (about 12 months forward)':''}</option>`).join('');
  const an=ins?[['EV per share',rs(b.evps),'Sep 2026'+(b.kp.stake?', look-through':'')],['P/EV now',nf(b.pev,2)+'×','sector median '+nf(SA.ins.mv,2)+'×'],['Operating RoEV',ok(b.kp.roev)?pc(b.kp.roev,1):'n/a',ok(b.kp.roev)?'reported':NA],['VNB margin',ok(b.kp.vnbm)?pc(b.kp.vnbm,1):'n/a','H1 FY27'],['P/E now',nf(b.pe,1)+'×','accounting profit, for reference']]
   :[['FY26 EPS',rs(b.pl.eps[6],2),'reported'],['TTM EPS',rs(b.ttmEps,2),'to Sep 2026'],['H1 FY27 × 2',ok(b.h1)?rs(b.h1*2,2):'n/a','simple run-rate'],['P/E now',nf(b.pe,1)+'×','5-yr median '+nf(b.med5,1)+'×'],['Book value',rs(b.bv),'P/B now '+nf(b.pb,2)+'×']];
