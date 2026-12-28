@@ -6,4 +6,3 @@ Nifty Private Bank|31448.8|188.35|0.6|18.03|2.25
 Nifty Financial Services|28386.05|112.7|0.4|16.71|2.62
 Nifty Fin Services Ex-Bank|31623.85|60.35|0.19|20.39|3.86
 Nifty Capital Markets|6043.95|-27.45|-0.45|47.64|12.94
-Nifty Insurance|1832.78|2.83|0.15|25.3|7.78
