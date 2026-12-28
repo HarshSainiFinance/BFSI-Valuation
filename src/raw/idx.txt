@@ -1,8 +1,9 @@
-DATE=24 Dec 2026 close (NSE)
-Nifty 50|25280.4|-245.6|-0.96|20.59|3.1
-Nifty Bank|62977.1|-13.4|-0.02|13.92|1.9
-Nifty PSU Bank|9227.85|-20.05|-0.22|7.91|1.28
-Nifty Private Bank|31260.45|-28.95|-0.09|17.92|2.24
-Nifty Financial Services|28273.35|-105.4|-0.37|16.64|2.61
-Nifty Fin Services Ex-Bank|31563.5|-221.3|-0.7|20.36|3.86
-Nifty Capital Markets|6071.4|-82.5|-1.34|47.86|13.0
+DATE=28 Dec 2026 close (NSE)
+Nifty 50|25390.65|110.25|0.44|20.68|3.11
+Nifty Bank|63391.75|414.65|0.66|14.01|1.91
+Nifty PSU Bank|9262.0|34.15|0.37|7.94|1.28
+Nifty Private Bank|31448.8|188.35|0.6|18.03|2.25
+Nifty Financial Services|28386.05|112.7|0.4|16.71|2.62
+Nifty Fin Services Ex-Bank|31623.85|60.35|0.19|20.39|3.86
+Nifty Capital Markets|6043.95|-27.45|-0.45|47.64|12.94
+Nifty Insurance|1832.78|2.83|0.15|25.3|7.78
